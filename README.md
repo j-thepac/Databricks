@@ -110,9 +110,10 @@ df.writeStream \
 3. Builtin SCD Types
 4. Types: 
     - **@pipelines.table** :
-      -  Increamental batch  / New Records
+      - Increamental batch  / Streaming / File Drop 
       - spark.readStream.format("t").load(path)
       - spark.readStream.table(path)
+      - spark.readStream.format("kafka")
       - Tracks changes at source
       - Append Only
    - **@pipelines.materialized_view**
@@ -120,10 +121,23 @@ df.writeStream \
       - spark.readformat("t").load(path)
       - spark.read.table(path)
     - **@pipelines.temporary_view** : Only view 
-
     - **Validations**
       - @dp.expect("title", "C IS NOT NULL")
       - @dp.expect_or_drop("coord_exist", "lC IS NOT NULL")
+    - **Auto CDC ( SCD 1 and 2)**
+      - SCD2 adds columns start , end , ts columns
+```
+@pipelines.view
+def fn(): return spark.readStream.table("catalog.schema.myTable")
+pipelines.create_streaming_table("fn2")
+pipelines.create_auto_cdc_flow( target = "fn2",source = "fn",keys = ["id"], sequence_by = col("ts"), except_column_list = ["ts"],stored_as_scd_type = 2)
+#except_column_list = internal CDC processing
+```
+    - **auto_cdc_from_snapshot_flow**
+      - For Snap shot tables
+      -dp.create_auto_cdc_from_snapshot_flow(target="fn2",source="fn",keys=["userId"],stored_as_scd_type=2)
+    - **pipelines.create_sink**
+    
 5. SQL and Pyspark (declarative Syntx)
       ``` SQL
       create or alter materialized View V as
