@@ -105,16 +105,19 @@ df.writeStream \
 - Ingestion Pipeline
 
 ## Spark Declarative Pipeline (SDP) / LakeFlow Declarative Pipeline (LDP) :
-1. Decorators
-2. Builtin SCD Types
-3. Types: 
-    - @pipelines.table : Read Streaming Table
-    - @pipelines.materialized_view : Batch processing / Intermittent DF
-    - Validations
+1. Build Pipelines using Decorators
+2. Pipeline > ETL pipeline > Python
+3. Builtin SCD Types
+4. Types: 
+    - **@pipelines.table** :
+    - **@pipelines.materialized_view**
+      - Read Streaming Table .
+      - Tracks changes at source
+      - Full and Increamental batch load 
+    - **Validations**
       - @dp.expect("title", "C IS NOT NULL")
       - @dp.expect_or_drop("coord_exist", "lC IS NOT NULL")
-5. Pipeline > ETL pipleine
-6. SQL and Pyspark (declarative Syntx)
+5. SQL and Pyspark (declarative Syntx)
       ``` SQL
       create or alter materialized View V as
       select * from T
@@ -123,7 +126,9 @@ df.writeStream \
       ```Pyspark
       from pyspark import pipelines
       @pipelines.materialized_view 
-      def fn():return spark.read.format("csv") #spark.read.table("fn")
+      def fn():return spark.read.format("csv")
+
+      #spark.read.table("fn")
       ```
 ##  Databrick Asset Bundles / Declarative Automation Bundels ( DAB )  - Deployment
 - Databricks has 2 homes :
