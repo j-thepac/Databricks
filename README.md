@@ -110,10 +110,17 @@ df.writeStream \
 3. Builtin SCD Types
 4. Types: 
     - **@pipelines.table** :
-    - **@pipelines.materialized_view**
-      - Read Streaming Table .
+      -  Increamental batch  / New Records
+      - spark.readStream.format("t").load(path)
+      - spark.readStream.table(path)
       - Tracks changes at source
-      - Full and Increamental batch load 
+      - Append Only
+   - **@pipelines.materialized_view**
+      - Full Load
+      - spark.readformat("t").load(path)
+      - spark.read.table(path)
+    - **@pipelines.temporary_view** : Only view 
+
     - **Validations**
       - @dp.expect("title", "C IS NOT NULL")
       - @dp.expect_or_drop("coord_exist", "lC IS NOT NULL")
