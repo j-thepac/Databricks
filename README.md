@@ -108,7 +108,8 @@ df.writeStream \
 1. Build Pipelines using Decorators
 2. Pipeline > ETL pipeline > Python
 3. Builtin SCD Types
-4. Types: 
+4. parameters : spark.conf.get("key") # settings > config>key, value
+5. Types: 
     - **@pipelines.table** :
       - Increamental batch  / Streaming / File Drop 
       - spark.readStream.format("t").load(path)
@@ -121,22 +122,25 @@ df.writeStream \
       - spark.readformat("t").load(path)
       - spark.read.table(path)
     - **@pipelines.temporary_view** : Only view 
-    - **Validations**
-      - @dp.expect("title", "C IS NOT NULL")
-      - @dp.expect_or_drop("coord_exist", "lC IS NOT NULL")
     - **Auto CDC ( SCD 1 and 2)**
       - SCD2 adds columns start , end , ts columns
-```
+```python 
 @pipelines.view
 def fn(): return spark.readStream.table("catalog.schema.myTable")
 pipelines.create_streaming_table("fn2")
 pipelines.create_auto_cdc_flow( target = "fn2",source = "fn",keys = ["id"], sequence_by = col("ts"), except_column_list = ["ts"],stored_as_scd_type = 2)
 #except_column_list = internal CDC processing
 ```
-    - **auto_cdc_from_snapshot_flow**
-      - For Snap shot tables
-      -dp.create_auto_cdc_from_snapshot_flow(target="fn2",source="fn",keys=["userId"],stored_as_scd_type=2)
-    - **pipelines.create_sink**
+  - **auto_cdc_from_snapshot_flow**
+    - For Snap shot tables
+    - dp.create_auto_cdc_from_snapshot_flow(target="fn2",source="fn",keys=["userId"],stored_as_scd_type=2)
+  - **pipelines.create_sink**
+    - dp.create_sink(name="nm",format="delta",options={"tableName": "catalog.schema.target"} )
+  - **Expectations (Validations)**
+    - @dp.expect_all({"v1":"c>0" ,"v2":"i==3"})
+    - @dp.expect_all_or_drop({"v1":"c>0" ,"v2":"i==3"})
+    - @dp.expect_all_or_fail({"v1":"c>0" ,"v2":"i==3"})
+    - pipelines.create_streaming_table("fn2",expect_all_or_fail=d )
     
 5. SQL and Pyspark (declarative Syntx)
       ``` SQL
