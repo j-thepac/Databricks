@@ -11,6 +11,7 @@
   - Workspace and Catalog should follow same Folders structure
   - Eg: Sales > ProjectA > (bronze , silver , gold )
 
+
 ## Contents 
 - Workspace : Code / Project
 - Catalog : Store Data
@@ -33,8 +34,20 @@
 3. Create External Location in Databricks and connect to S3
 4. Drop files to S3 loaction for ingestion
 
-### Steps : Use Genie for creation 
-
+### Steps : 
+- Use Genie for creation
+- Always create inside Asset bundle
+- Create blob storage using Terraform
+- Create AutoLoaderfor Blob
+- Create Catalog Dev and Prod
+- Test Scheam in each 
+- Medallion (raw (sparkstream) -> delta type1 -> type 2 )with LDP
+- Parametereised Pipeline
+- validation 
+- Job
+- Asset bundle Destroy
+- Use Databricks CLI
+  
 ## Workspace : 
 1. Complete Workspace
 2. Create : 
