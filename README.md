@@ -66,13 +66,13 @@
             SELECT * FROM C.schema.T ```
         - Catalog  : Volume , Table (Delta) , Model , Secret , Connection , Service , Skill , Metric View
         - Upload files directly as Delta table
-    - External Location : Wizard to Connect to External Vendors for Read and Writing
+    - External Location : S3 
     - Volume: Similar to Blob Storage
           - Managed : Managed by Databricks
           - External : Managed by External Location
     - Secret : 
-    - Credential
-    - Connection
+    - Credential :
+    - Connection : Connect other sources
     - Service 
     - Skill
       
