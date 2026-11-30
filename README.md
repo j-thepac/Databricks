@@ -28,12 +28,19 @@
   
 ## Activity: Build Medallion Architecture ingesting Data from S3 for project Myproject
 ### Pre- Req
-1. Create AWS account and create S3
+1. Terraform : Blob 
 2. Create Databricks account
-3. Create External Location in Databricks and connect to S3
-4. Drop files to S3 loaction for ingestion
+3. Create External Location in Databricks and connect to Blob
+4. Drop files to Blob loaction for ingestion
+5. Connect to Git
 
 ### Steps : Use Genie for creation 
+1. Create Git Folder > Bundle
+2. Create AutoLoader
+3. Medallion Architecture : LDP
+  a. Bronze : Streming files 
+  b. Silver : Type 1 ( AUto CDC)
+  c. Gold : Type 2 (Auto CDC)
 
 ## Workspace : 
 1. Complete Workspace
