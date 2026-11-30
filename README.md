@@ -35,9 +35,9 @@
 5. Connect to Git
 
 ### Steps : Use Genie for creation 
-1. Create Git Folder > Bundle
-2. Create AutoLoader
-3. Medallion Architecture : LDP
+1. Create Git Folder > Bundle : Sales_dev and Sales_Prod
+2. Create AutoLoader to Blob
+3. Medallion Architecture : LDP 
   a. Bronze : Streming files 
   b. Silver : Type 1 ( AUto CDC)
   c. Gold : Type 2 (Auto CDC)
