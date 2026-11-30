@@ -68,8 +68,8 @@
         - Upload files directly as Delta table
     - External Location : S3 
     - Volume: Similar to Blob Storage
-          - Managed : Managed by Databricks
-          - External : Managed by External Location
+        - Managed : Managed by Databricks
+        - External : Managed by External Location
     - Secret : 
     - Credential :
     - Connection : connect to Gdrive ,OneDrive ,Git ,API ,HTTP ,DB ,SNOW etc., 
