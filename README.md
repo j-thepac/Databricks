@@ -72,7 +72,7 @@
           - External : Managed by External Location
     - Secret : 
     - Credential :
-    - Connection : Connect other sources
+    - Connection : connect to Gdrive ,OneDrive ,Git ,API ,HTTP ,DB ,SNOW etc., 
     - Service 
     - Skill
       
