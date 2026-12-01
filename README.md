@@ -25,7 +25,8 @@
 - LakeFlow Designer /  Visual Prep (ADF)
 - Datbricks LakeBase
 - Databricks CLI for Calude Code Integration
-  
+- Clean Room 
+
 ## Activity: Build Medallion Architecture ingesting Data from S3 for project Myproject
 ### Pre- Req
 1. Terraform : Blob 
@@ -57,6 +58,7 @@
   
 ## Catalog 
 - Unity Catalog = Everything under Catalog Explorer Eg: Catalogs, schemas, tables, views
+- UNit Metastore : Select Catalog > Seetings > Metastore
 - Used to Store Data 
 - Contains:
     - Catalog :
@@ -204,3 +206,5 @@ pipelines.create_auto_cdc_flow( target = "fn2",source = "fn",keys = ["id"], sequ
 
 ##  LakeBase 
 - Home > Compute > Lakebase
+
+## Clean room 
