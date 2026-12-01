@@ -44,6 +44,11 @@
   c. Gold : Type 2 (Auto CDC)
 
 ## Workspace : 
+- Workspace → Folder → Notebook (quick development)
+- Workspace → Git Folder → Bundle → Notebook (Deployment)
+- Workspace → Home (Personal Space)
+- Workspace → Workspace (Shared Area)
+  
 1. Complete Workspace
 2. Create : 
     - Folder
@@ -165,6 +170,7 @@ pipelines.create_auto_cdc_flow( target = "fn2",source = "fn",keys = ["id"], sequ
       #spark.read.table("fn")
       ```
 ##  Databrick Asset Bundles / Declarative Automation Bundels ( DAB )  - Deployment
+
 - Databricks has 2 homes :
   - Landing Page > Home
   - Landing Page > Workspace > home (Deployments done here)
