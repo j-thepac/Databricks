@@ -84,7 +84,11 @@
     - Connection : connect to Gdrive ,OneDrive ,Git ,API ,HTTP ,DB ,SNOW etc., 
     - Service 
     - Skill
-      
+```
+    Drop table C.S.T ;
+    drop schema C.S ; 
+    DROP CATALOG catalog_name CASCADE;
+```      
 ## Data Ingestion
 1. Provide CDC
 2. Query Based Capture
