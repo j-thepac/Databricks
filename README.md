@@ -44,10 +44,13 @@
   c. Gold : Type 2 (Auto CDC)
 
 ## Workspace : 
-- Workspace → Folder → Notebook (quick development)
-- Workspace → Git Folder → Bundle → Notebook (Deployment)
-- Workspace → Home (Personal Space)
-- Workspace → Workspace (Shared Area)
+```
+Workspace
+├── Home → Personal development
+├── Workspace → Shared collaboration
+├── Folder → Notebook → Quick development
+└── Git Folder → Notebook + Bundle → CI/CD deployment
+```
   
 1. Complete Workspace
 2. Create : 
