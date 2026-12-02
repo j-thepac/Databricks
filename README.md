@@ -120,7 +120,7 @@ df.writeStream \
 3. Settings > Identity and Access > Add Users , groups 
 
 ## Jobs and Pipelines 
-- Jobs : Pipeline using Notebooks 
+- Jobs : Uses Pipelines internally . Can be schdeuled 
 - ETL pipleine : LDP 
 - Ingestion Pipeline
 
@@ -176,12 +176,20 @@ pipelines.create_auto_cdc_flow( target = "fn2",source = "fn",keys = ["id"], sequ
       #spark.read.table("fn")
       ```
 ##  Databrick Asset Bundles / Declarative Automation Bundels ( DAB )  - Deployment
-
 - Databricks has 2 homes :
   - Landing Page > Home
   - Landing Page > Workspace > home (Deployments done here)
 - Two Parts : Git Folder > Bundle
-- Git folder = Commit , Bundle = Deploy 
+- Git folder = Commit , Bundle = Deploy
+- DAB UI
+  - resources : pipeline.yml ,catalog.yml (create catalog and schemas) , job.yml 
+  - src: lakeflow.py
+  - databricks.yml
+    - variables
+    - dev config
+    - prod config  
+ 
+  
 - Steps:
   - Create Git Repo with default README.md
   - Open Data Bricks > Landing Page> Profile > Settings > Linked Accounts  > Git Integration > Finish Setup
