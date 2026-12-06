@@ -30,7 +30,7 @@ dbutils.widgets.get("v")
 ```
 df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
     .option("cloudFiles.inferColumnTypes", "true")
-    .option("cloudFiles.schemaEvolutionMode", "targetcue")
+    .option("cloudFiles.schemaEvolutionMode", "rescue") #failOnNewColumns,addNewColumns
     .option("cloudFiles.schemaLocation", "s3://bucket/chkpt/schema")
     .load("s3://bucket/src"))
 
