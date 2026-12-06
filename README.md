@@ -6,7 +6,6 @@
 - Fivetran connector used to connect to external vendors 
 - Genie to Create Dashboard , Schedule 
 - Lakebase 
-- Clean Room
 - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
 - Files : pipeline.yml, databricks.yml and srccode.py
 - Job : Orchesrrate Pipeline
