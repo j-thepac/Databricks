@@ -1,25 +1,20 @@
 # Databricks
 - Managed spark Platform 
 - clean Room : Shared spaced for external vendors 
-- All catalogs are auto created on AWS eg: Catalog > Settings  > Metastore
+- Catalogs created on AWS eg: Catalog > Settings  > Metastore
 - Data can reside in any Cloud Vendor
 - .dbc file to import template Eg: Folder Structure , Schema etc.,
 - Fivetran connector used to connect to external vendors 
 - dbutils.fs.ls(path)
 - spark.read.table('catalog.schema.table')
-- Project Structure
-  - Workspace and Catalog should follow same Folders structure
-  - Eg: Sales > ProjectA > (bronze , silver , gold )
--  Databricks SQL Run Queries quickly
 - Genie to Create Dashboard , Schedule 
 - Lakebase 
 - Clean Room
-1. Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
-2. Files : pipeline.yml, databricks.yml and srccode.py
-3. Job : Orchesrrate Pipeline
-4. volume stores files, not Delta tables
-5. fact = streaming table  , dim  = materialised view 
-6. Pipeline created from Pipelines will auto appear in pipelines
+- Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
+- Files : pipeline.yml, databricks.yml and srccode.py
+- Job : Orchesrrate Pipeline
+- fact = streaming table  , dim  = materialised view 
+- Pipeline created from Pipelines will auto appear in pipelines
 ```
         #-----------------
         source = "s3://your-bucket/bronze/orders/"
