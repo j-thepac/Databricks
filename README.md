@@ -1,12 +1,9 @@
 # Databricks
-- Managed spark Platform 
+- Databricks is Managed spark Platform 
 - clean Room : Shared spaced for external vendors 
-- Catalogs created on AWS eg: Catalog > Settings  > Metastore
 - Data can reside in any Cloud Vendor
 - .dbc file to import template Eg: Folder Structure , Schema etc.,
 - Fivetran connector used to connect to external vendors 
-- dbutils.fs.ls(path)
-- spark.read.table('catalog.schema.table')
 - Genie to Create Dashboard , Schedule 
 - Lakebase 
 - Clean Room
@@ -16,17 +13,19 @@
 - fact = streaming table  , dim  = materialised view 
 - Pipeline created from Pipelines will auto appear in pipelines
 ```
-        #-----------------
-        source = "s3://your-bucket/bronze/orders/"
-        target = "/Volumes/workspace/default/bronze_raw/orders/"
-        dbutils.fs.cp(source, target, recurse=True)
-        #-----------------
-        DROP CATALOG sales_dev CASCADE
-        spark.sql("DROP TABLE IF EXISTS c.s.t")
-        #-----------------
-        dbutile.fs.ls("s3://bucketname/src") -- test
-        dbutils.widgets.text("v","a")
-        dbutils.widgets.get("v")
+spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("test.s.testm2")
+spark.read.table("test.s.testm2")
+#-----------------
+source = "s3://your-bucket/bronze/orders/"
+target = "/Volumes/workspace/default/bronze_raw/orders/"
+dbutils.fs.cp(source, target, recurse=True)
+#-----------------
+DROP CATALOG sales_dev CASCADE
+spark.sql("DROP TABLE IF EXISTS c.s.t")
+#-----------------
+dbutile.fs.ls("s3://bucketname/src") -- test
+dbutils.widgets.text("v","a")
+dbutils.widgets.get("v")
 ```
 7. AutoLoader
 ```
@@ -36,7 +35,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
     .option("cloudFiles.schemaLocation", "s3://bucket/chkpt/schema")
     .load("s3://bucket/src"))
 
-( df.writeStream.format("delta".option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
+( df.writeStream.format("delta").option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
     .start("s3://bucket/target"))
 ```
 ## Contents 
@@ -71,9 +70,8 @@ def trips_stream():
 @dp.materialized_view(path,partioncol,cluster_by,schema,refresh,filter)
 def trips_batch():
     # df=spark.read.format("json").load("path") 
-    # df=spark.read.table("samples.nyctaxi.trips")
     # df=spark.sql("SELECT * FROM c.s.t")   # create 
-    df= spark.read.table("c.s.st")
+    df= spark.read.table("c.s.st") # "samples.nyctaxi.trips"
     return df
 
 #--------------VIEW  --------------
@@ -83,7 +81,7 @@ def view(): return spark.table("c.s.t")
 #-------------- SCD --------------
 # DELTA LOAD
 dp.create_streaming_table("c.s.t")
-dp.create_auto_cdc_flow(target="c.s.t",source="test.s.emp",keys=["name","dept"], sequence_by=col("dt"),stored_as_scd_type=1) #2
+dp.create_auto_cdc_flow(target="c.s.t",source="c.s.emp",keys=["name","dept"], sequence_by=col("dt"),stored_as_scd_type=1) #2
 
 # DATABASE CDC
 dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,history_except_cols,once,name)
@@ -146,7 +144,7 @@ def my_flow(): return spark.readStream.table("f")
     - Gold :
         - Star Schema by Normalizing Orders
             - dimcountry = type2 and materialised view 
-            - dimdate = type 1
+            - dimdate = type 1 
             - factorders = Streaming Table ( Inc Delta Load )
 
 - Pipeline 
@@ -190,7 +188,8 @@ def my_flow(): return spark.readStream.table("f")
 - Imp Components : Folder ,GitFolder ,Bundle ,NB ,ETL Pipeline,Job , Alert 
   
 ## Catalog 
-- Used to Store Data 
+- Used to Store Data
+- Catalogs created on AWS eg: Catalog > Settings  > Metastore
 - Unity Catalog :centralized data governance and management layer.
     - Catalogs, schemas, Tables(Delta) , views 
     - External Location : S3
