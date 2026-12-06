@@ -61,6 +61,8 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 
 ## Spark Declarative Pipelines : 
 ```
+from pyspark import pipelines as dp
+
 # kafka , s3 filedump, streamtable ,  AutoLoader (cloudFiles)
 @dp.table(path ,partion_col, cluster_by ,schema ,filter)
 def trips_stream():
@@ -101,11 +103,33 @@ dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,his
     def fn():
         return df 
 #---------------------Sink ( Custom Target) = Delta , Kafka
+@dp.table()
+def f():return spark.range(5)
+
 #dp.create_sink("dest", format="kafka",options={"kafka.bs":"host","topic": "t"})
 dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
 @dp.append_flow("dest")
-def sensordata_to_eventhub():
-    return spark.readStream.table("c.s.t")
+def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
+
+#--------------------Sink2 for each (streaming)
+@dp.table()
+def f():return spark.range(5)
+
+@dp.foreach_batch_sink(name="target")
+def feb_sink(df, batch_id):
+    df.write.format("delta").mode("append").saveAsTable("c.s.t")
+
+@dp.append_flow(target="target", name="batch_flow")
+def batch_flow():
+    return spark.readStream.format("delta").table("f")
+#--------------------Sink3
+@dp.foreach_sink(name="my_foreach_sink")
+def handle_row(row):
+    import requests
+    response = requests.post(url,json={"id": row.id})
+
+@dp.append_flow(target="my_foreach_sink")
+def my_flow(): return spark.readStream.table("f")
 
 ```
 ## Activity 
