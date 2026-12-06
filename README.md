@@ -27,6 +27,7 @@
         dbutils.fs.cp(source, target, recurse=True)
         #-----------------
         DROP CATALOG sales_dev CASCADE
+        spark.sql("DROP TABLE IF EXISTS c.s.t")
         #-----------------
         dbutile.fs.ls("s3://bucketname/src") -- test
         dbutils.widgets.text("v","a")
