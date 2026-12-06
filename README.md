@@ -114,7 +114,7 @@ def feb_sink(df, batch_id):
 
 @dp.append_flow(target="target", name="batch_flow")
 def batch_flow():
-    return spark.readStream.format("delta").table("f")
+    return spark.readStream.format("delta").table("target")
 #--------------------Sink3
 @dp.foreach_sink(name="my_foreach_sink")
 def handle_row(row):
