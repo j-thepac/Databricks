@@ -83,7 +83,7 @@ def view(): return spark.table("c.s.t")
 #-------------- SCD --------------
 # DELTA LOAD
 dp.create_streaming_table("c.s.t")
-dp.create_auto_cdc_flow("c.s.t",src ,keys ,seq_ts ,del_query,keep_col,drop_cols,scd_type=1)
+dp.create_auto_cdc_flow(target="c.s.t",source="test.s.emp",keys=["name","dept"], sequence_by=col("dt"),stored_as_scd_type=1)
 
 # DATABASE CDC
 dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,history_except_cols,once,name)
