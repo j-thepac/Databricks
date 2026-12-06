@@ -195,8 +195,9 @@ def my_flow(): return spark.readStream.table("f")
     - Location : Gdrive ,OneDrive ,Git ,API ,HTTP ,DB ,SNOW etc., 
     - Volume: 
         - Upload Files (similar Blob /S3) 
-        - Managed : Managed by Databricks
-        - External : Managed by External Location
+        - Types: Managed (Managed by Databricks) and External (Managed by External Location)
+        - Inside Catalog.Schema
+        - spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
     - Model 
     - Secret 
     - Credential
