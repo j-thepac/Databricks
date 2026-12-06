@@ -135,11 +135,12 @@ def my_flow(): return spark.readStream.table("f")
     - Bronze : 
         - Delta Format
         - stream and new files only
+        - Clean Column
+        - TS
     - Silver :
         - Delta Format
         - Validation
-        - Type 1 
-        - Clean Column 
+        - remove Null  , DeDuplication
     - Gold :
         - Star Schema by Normalizing Orders
             - dimcountry = type2 and materialised view 
