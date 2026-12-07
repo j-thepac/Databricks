@@ -128,11 +128,11 @@ def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 @dp.table(name="target")
 def f():return spark.range(5)
 
-@dp.foreach_batch_sink(name="target")
+@dp.foreach_batch_sink(name="target") #target is not path
 def feb_sink(df, batch_id):
-    df.write.format("delta").mode("append").saveAsTable("c.s.t")
+    df.write.format("delta").mode("append").saveAsTable("c.s.t") # <--- path here
 
-@dp.append_flow(target="target", name="batch_flow")
+@dp.append_flow(target="target")
 def batch_flow():
     return spark.readStream.format("delta").table("target")
 #--------------------Sink3
