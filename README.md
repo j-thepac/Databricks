@@ -39,7 +39,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 8. @dp.table vs @dp.materialized_view
     - @dp.table :
         - read stream
-        - incoming data continuously and incrementally
+        - Initial load is Full and subsequent runs=  newly arriving records.
         - Fact
     - @dp.materialized_view :
         - read
