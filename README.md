@@ -2,14 +2,12 @@
 - Databricks is Managed spark Platform 
 - clean Room : Shared spaced for external vendors 
 - Data can reside in any Cloud Vendor
-- .dbc file to import template Eg: Folder Structure , Schema etc.,
-- Fivetran connector used to connect to external vendors 
+- .dbc file to import template Eg: Folder Structure , Schema etc., 
 - Genie to Create Dashboard , Schedule 
 - Lakebase 
 - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
 - Files : pipeline.yml, databricks.yml and srccode.py
 - Job : Orchesrrate Pipeline
-- fact = streaming table  , dim  = materialised view 
 - Pipeline created from Pipelines will auto appear in pipelines
 ```
 spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("test.s.testm2")
