@@ -43,8 +43,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
         - Fact
     - @dp.materialized_view :
         - read
-        - Dim
-        - storing precomputed results such as aggregations, joins, and business metrics.
+        - query results ie., aggregations, joins, and business metrics.
 ```
 @dp.table(name="salesdev.silver.orders")
 def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
