@@ -43,13 +43,13 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
         - Initial load is Full and subsequent runs=  newly arriving records.
     - @dp.materialized_view :
         - spark.read.table
-        - aggregations, joins, and business metrics.
+        - aggregations, statictables , joins, and business metrics.
 ```
 @dp.table(name="salesdev.silver.orders")
 def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
 
-@dp.materialized_view(name="salesdev.gold.dimcountry")
-def dimcountry(): return spark.read.table("salesdev.silver.orders")  #Full load
+@dp.materialized_view(name="salesdev.gold.dimdate")
+def dimcountry(): return spark.range(1,100)
     
 ```
 ## Contents 
