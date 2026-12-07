@@ -120,25 +120,6 @@ dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
 @dp.append_flow("dest")
 def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 
-#--------------------Sink2 for each (streaming)
-@dp.table(name="target")
-def f():return spark.range(5)
-
-@dp.foreach_batch_sink(name="target") #target is not path
-def feb_sink(df, batch_id):
-    df.write.format("delta").mode("append").saveAsTable("c.s.t") # <--- path here
-
-@dp.append_flow(target="target")
-def batch_flow():
-    return spark.readStream.format("delta").table("target")
-#--------------------Sink3
-@dp.foreach_sink(name="my_foreach_sink")
-def handle_row(row):
-    import requests
-    response = requests.post(url,json={"id": row.id})
-
-@dp.append_flow(target="my_foreach_sink")
-def my_flow(): return spark.readStream.table("f")
 
 ```
 ## Activity 
@@ -161,7 +142,7 @@ def my_flow(): return spark.readStream.table("f")
         - Star Schema by Normalizing Orders
             - dimcountry = type2 
             - dimdate = materialised view 
-            - factorders = foreach_batch_sink (inc delta) ,dim join using spark.read
+            - factorders = streamingtable , join using spark.read
 
 - Pipeline 
 - Deploy to Prod
