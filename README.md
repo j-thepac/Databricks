@@ -163,9 +163,9 @@ def my_flow(): return spark.readStream.table("f")
         - remove Null  , DeDuplication
     - Gold :
         - Star Schema by Normalizing Orders
-            - dimcountry = type2 and materialised view 
-            - dimdate = type 1 
-            - factorders = Streaming Table ( Inc Delta Load )
+            - dimcountry = type2 
+            - dimdate = materialised view 
+            - factorders = Streaming Table ( Inc Delta Load ) ,dim join as spark.read
 
 - Pipeline 
 - Deploy to Prod
