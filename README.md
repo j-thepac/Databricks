@@ -93,7 +93,6 @@ def trips_batch():
 def view(): return spark.table("c.s.t")
 
 #-------------- SCD --------------
-
 dp.create_streaming_table("c.s.t")
 dp.create_auto_cdc_flow(
     target="c.s.t",source="c.s.emp",keys=["Country"],sequence_by=F.col("ts"),except_column_list=["ts"], stored_as_scd_type=2) #1
@@ -102,9 +101,6 @@ dp.create_auto_cdc_flow(
 
 # DATABASE 
 dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,history_except_cols,once,name)
-
-
-
 #---------------------Validation
     @dp.table(name="target")
     @dp.expect(description, constraint)
@@ -197,7 +193,7 @@ def my_flow(): return spark.readStream.table("f")
     databricks bundle deploy -t dev
     databricks bundle deploy -t dev --var="catalog=sales_dev"
     ```
-10. Run Pipeline 
+10. Run Pipeline > Run full refresh
 11. Clean : 
     - Databricks: Project , Catalog , Pipelines . Ext location 
     - Git Repo
