@@ -37,6 +37,24 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 ( df.writeStream.format("delta").option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
     .start("s3://bucket/target"))
 ```
+
+8. @dp.table vs @dp.materialized_view
+    - @dp.table :
+        - read stream
+        - incoming data continuously and incrementally
+        - Fact
+    - @dp.materialized_view :
+        - read
+        - Dim
+        - storing precomputed results such as aggregations, joins, and business metrics.
+```
+@dp.table(name="salesdev.silver.orders")
+def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
+
+@dp.materialized_view(name="salesdev.gold.dimcountry")
+def dimcountry(): return spark.read.table("salesdev.silver.orders")  #Full load
+    
+```
 ## Contents 
 - Workspace : Code / Project
 - Catalog : Store Data
