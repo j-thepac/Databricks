@@ -58,7 +58,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 from pyspark import pipelines as dp
 
 # kafka , s3 filedump, streamtable ,  AutoLoader (cloudFiles)
-@dp.table(path ,partion_col, cluster_by ,schema ,filter)
+@dp.table(name="target" ,partion_col, cluster_by ,schema ,filter)
 def trips_stream():
     #df = spark.readStream.format("kafka").options(kbs="host","subscribe", "s").load()
     #df= spark.readStream.format("cloudFiles")
@@ -66,7 +66,7 @@ def trips_stream():
     return df
 
 # Batch ,Sql ,cst ,
-@dp.materialized_view(path,partioncol,cluster_by,schema,refresh,filter)
+@dp.materialized_view(name="target",partioncol,cluster_by,schema,refresh,filter)
 def trips_batch():
     # df=spark.read.format("json").load("path") 
     # df=spark.sql("SELECT * FROM c.s.t")   # create 
@@ -74,7 +74,7 @@ def trips_batch():
     return df
 
 #--------------VIEW  --------------
-@dp.temporary_view
+@dp.temporary_view()
 def view(): return spark.table("c.s.t")
 
 #-------------- SCD --------------
@@ -86,7 +86,7 @@ dp.create_auto_cdc_flow(target="c.s.t",source="c.s.emp",keys=["name","dept"], se
 dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,history_except_cols,once,name)
 
 #---------------------Validation
-    @dp.table()
+    @dp.table(name="target")
     @dp.expect(description, constraint)
     @dp.expect_or_drop(description, constraint)
     @dp.expect_or_fail(description, constraint)
@@ -96,7 +96,7 @@ dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,his
     def fn():
         return df 
 #---------------------Sink ( Custom Target) = Delta , Kafka
-@dp.table()
+@dp.table(name="target")
 def f():return spark.range(5)
 
 #dp.create_sink("dest", format="kafka",options={"kafka.bs":"host","topic": "t"})
@@ -105,7 +105,7 @@ dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
 def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 
 #--------------------Sink2 for each (streaming)
-@dp.table()
+@dp.table(name="target")
 def f():return spark.range(5)
 
 @dp.foreach_batch_sink(name="target")
