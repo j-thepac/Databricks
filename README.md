@@ -38,12 +38,12 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 
 8. @dp.table vs @dp.materialized_view
     - @dp.table :
-        - read stream
+        - spark.readStream.table (Fact)
+        - spark.read.table (Dim)
         - Initial load is Full and subsequent runs=  newly arriving records.
-        - Fact
     - @dp.materialized_view :
-        - read
-        - query results ie., aggregations, joins, and business metrics.
+        - spark.read.table
+        - aggregations, joins, and business metrics.
 ```
 @dp.table(name="salesdev.silver.orders")
 def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
