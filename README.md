@@ -165,7 +165,7 @@ def my_flow(): return spark.readStream.table("f")
         - Star Schema by Normalizing Orders
             - dimcountry = type2 
             - dimdate = materialised view 
-            - factorders = foreach_batch_sink (Streaming Table) ,dim join as spark.read
+            - factorders = foreach_batch_sink (inc delta) ,dim join using spark.read
 
 - Pipeline 
 - Deploy to Prod
