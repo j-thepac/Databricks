@@ -1,1 +1,72 @@
+-  %sql cells can't read Python variables directly.
+- Everything is delta table 
+- normal : Insert , update ,delete , CTAS , drop 
+- SQL Server : Create or Alter View  , Databricks : create or replace view
+- CREATE TABLE IF NOT EXISTS total_roles_gold 
+- select * from read_files('path')
+- Copy into T from 'path' 
+  -- idempotency 
+  - Inc load 
+  - Create table first 
+  - Bronze 
+- Silver = CREATE OR REPLACE TABLE T AS  -- full refresh
+- Gold = Insert Update (replace target with src )
 
+%sql
+----------------- Catalog , Schema , Volumes , Table 
+create catalog if not exists c;
+use catalog c;
+create schema if not exists s;
+use schema s;
+SELECT current_catalog(), current_schema();
+
+SHOW SCHEMAS;
+SHOW CATALOGS
+SHOW TABLES;
+SHOW VOLUMES;
+SHOW VIEWS;
+LIST '/Volumes/learn_get_started_de_j_thepac/get_started_de/myfiles/'
+
+Select * FROM information_schema.columns
+WHERE table_schema = 's' AND table_name = 't'
+------------------------ Variables , Select ---------
+DECLARE OR REPLACE VARIABLE c STRING;
+DECLARE OR REPLACE VARIABLE s STRING;
+SET VAR c = "c";
+SET VAR s = "s";
+SELECT * FROM read_files('/Volumes/' || c || '/' || s || '/myfiles/employees.csv')
+--------------------------Create Table -----------------
+CREATE TABLE IF NOT EXISTS ctas AS
+SELECT * FROM read_files('/Volumes/' || c || '/' || s || '/myfiles/employees.csv',format => 'csv',header => true, inferSchema => true);
+
+-- UI : Catalog > Schema > + > Creata Table > Upload 
+
+-- COPY INTO :  Load to Existing table , Increamental Load , idempotency (Rerun again load 0 recs)
+CREATE TABLE IF NOT EXISTS T ( id INT, name STRING,);
+COPY INTO T FROM '/Volumes/s/c/myfiles' FILEFORMAT = CSV FORMAT_OPTIONS('header' = 'true', 'inferSchema' = 'true')
+
+----------------------------Insert Overwrite 
+
+INSERT OVERWRITE T
+SELECT * FROM S;  -- Replace T with S
+----------------------------View --------------
+create or replace temp view tv as 
+select * from new_employees ;
+
+create or replace view v as 
+select * from new_employees ; -- CREATE OR ALTER VIEW v   -- SQL Server
+
+
+------- History and Timetravel 
+DESCRIBE HISTORY employees; --  OPTIMIZE Row auto added to ensure tables run efficiently.
+SELECT * FROM employees VERSION AS OF 0;
+
+SELECT 'Current' ver, COUNT(*)  FROM employees
+UNION ALL
+SELECT 'Version 0' ver, COUNT(*) FROM employees VERSION AS OF 0;
+
+
+##################################### PYTHON ############################################
+# python 
+spark.sql(f"LIST '/Volumes/{my_catalog}/{my_schema}/myfiles/'").display()
+spark.sql(f""" COPY INTO T FROM '/Volumes/{c}/{s}/myfiles/' FILEFORMAT = CSV FORMAT_OPTIONS ('header' = 'true', 'inferSchema' = 'true')""")
