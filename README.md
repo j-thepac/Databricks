@@ -15,11 +15,17 @@
         - Declarative Framework using Decorator Patterns
         - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
         - Pipeline created from Pipelines will auto appear in pipelines
-    - Jobs :
-        - Orchestrate Pipeline
-        - Triggers
-        - Schedule
-        - Monitoring
+    - Jobs (Orchestrate Pipeline)
+        - TYpes : JOb , ETL pipeline
+        - Scheduled and Trigger
+          - Option in job
+          - Types : Scheduled ,File arrival ,Table Update ,Continuous ,Model update ,Job Complete
+        - Activity :
+          - go to Jobs and Pipeline > Create Job> Task > New task >Select notebook > Create
+          - Add more notebooks in task
+          - Add Trigger or run manually
+          - Runs Tab to monitor run
+
     - Deployment
       - Files : pipeline.yml, databricks.yml and srccode.py
     - Governance :
