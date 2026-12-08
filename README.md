@@ -1,14 +1,34 @@
 # Databricks
-- Databricks is Managed spark Platform 
-- clean Room : Shared spaced for external vendors 
-- Data can reside in any Cloud Vendor
-- .dbc file to import template Eg: Folder Structure , Schema etc., 
-- Genie to Create Dashboard , Schedule 
-- Lakebase 
-- Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
-- Files : pipeline.yml, databricks.yml and srccode.py
-- Job : Orchesrrate Pipeline
-- Pipeline created from Pipelines will auto appear in pipelines
+- Databricks is Managed spark Platform
+- Everything Stored as Delta Lake
+- ML
+  - Mosaic AI
+  - Model Serving using API using ML flow
+  - Model Evaluation , Model TUne , Model Comparison
+  - Govern , Monitor and Cost Analysis
+- 6 parts :
+    - Unit Catalog :
+    - Connection
+        - Data can reside in any Cloud Vendor
+        - Provides NO code Connectors
+    - SDP (Spark Declarative pipleine / LDP (lakehouse)
+        - Declarative Framework using Decorator Patterns
+        - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
+        - Pipeline created from Pipelines will auto appear in pipelines
+    - Jobs :
+        - Orchestrate Pipeline
+        - Triggers
+        - Schedule
+        - Monitoring
+    - Deployment
+      - Files : pipeline.yml, databricks.yml and srccode.py
+    - Governance :
+        - clean Room : Shared spaced for collaboration with external vendors 
+        - Data Sharing /Delta Sharing
+    - others
+        - .dbc file to import template Eg: Folder Structure , Schema etc., 
+        - Genie to Create Dashboard , Schedule 
+        - Lakebase 
 ```
 spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("test.s.testm2")
 spark.read.table("test.s.testm2")
