@@ -18,7 +18,7 @@
         - Notebook > Settings:
           - open Notebook > Settings  
           - Meta Data , Compute , env , pip , Config , Parameters , Tags
-          - Parameters Access ${}
+          - Parameters Access ":name"
     - Jobs (Orchestrate Pipeline)
         - TYpes : JOb , ETL pipeline
         - Scheduled and Trigger
