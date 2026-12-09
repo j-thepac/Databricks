@@ -62,22 +62,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
     .start("s3://bucket/target"))
 ```
 
-8. @dp.table vs @dp.materialized_view
-    - @dp.table :
-        - spark.readStream.table (Fact)
-        - spark.read.table (Dim)
-        - Initial load is Full and subsequent runs=  newly arriving records.
-    - @dp.materialized_view :
-        - spark.read.table
-        - aggregations, statictables , joins, and business metrics.
-```
-@dp.table(name="salesdev.silver.orders")
-def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
 
-@dp.materialized_view(name="salesdev.gold.dimdate")
-def dimcountry(): return spark.range(1,100)
-    
-```
 ## Contents 
 - Workspace : Code / Project
 - Catalog : Store Data
@@ -95,6 +80,22 @@ def dimcountry(): return spark.range(1,100)
 - Clean Room 
 
 ## Spark Declarative Pipelines : 
+@dp.table vs @dp.materialized_view
+  - @dp.table :
+      - spark.readStream.table (Fact)
+      - spark.read.table (Dim)
+      - Initial load is Full and subsequent runs=  newly arriving records.
+  - @dp.materialized_view :
+      - spark.read.table
+      - aggregations, statictables , joins, and business metrics.
+```
+@dp.table(name="salesdev.silver.orders")
+def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
+
+@dp.materialized_view(name="salesdev.gold.dimdate")
+def dimcountry(): return spark.range(1,100)
+    
+```
 ```
 from pyspark import pipelines as dp
 
