@@ -6,7 +6,7 @@
   - Model Serving using API using ML flow
   - Model Evaluation , Model TUne , Model Comparison
   - Govern , Monitor and Cost Analysis
-- 6 parts :
+- 2 parts : 1.Connection ,SDP ,Job   2.Catalog ,Deployment ,Governane ,others 
     - Unit Catalog :
     - Connection
         - Data can reside in any Cloud Vendor
@@ -25,7 +25,6 @@
           - Add more notebooks in task
           - Add Trigger or run manually
           - Runs Tab to monitor run
-
     - Deployment
       - Files : pipeline.yml, databricks.yml and srccode.py
     - Governance :
