@@ -33,24 +33,24 @@
     - others
         - .dbc file to import template Eg: Folder Structure , Schema etc., 
         - Genie to Create Dashboard , Schedule 
-        - Lakebase 
+        - Lakebase
+## Basic Code 
 ```
-spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("test.s.testm2")
-spark.read.table("test.s.testm2")
-#-----------------
+spark.sql("""create catalog c""")
+spark.sql("""create schema s""")
+spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
+spark.read.table("c.s.t")
+spark.sql("DROP TABLE IF EXISTS c.s.t")
+%sql
+DROP CATALOG c CASCADE
+#--------- Volumes --------
 source = "s3://your-bucket/bronze/orders/"
 target = "/Volumes/workspace/default/bronze_raw/orders/"
 dbutils.fs.cp(source, target, recurse=True)
-#-----------------
-DROP CATALOG sales_dev CASCADE
-spark.sql("DROP TABLE IF EXISTS c.s.t")
-#-----------------
 dbutile.fs.ls("s3://bucketname/src") -- test
 dbutils.widgets.text("v","a")
 dbutils.widgets.get("v")
-```
-7. AutoLoader
-```
+#----------Auto Loaders ------------
 df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
     .option("cloudFiles.inferColumnTypes", "true")
     .option("cloudFiles.schemaEvolutionMode", "rescue") #failOnNewColumns,addNewColumns
@@ -60,8 +60,6 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 ( df.writeStream.format("delta").option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
     .start("s3://bucket/target"))
 ```
-
-
 ## Contents 
 - Workspace : Code / Project
 - Catalog : Store Data
