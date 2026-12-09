@@ -1,3 +1,10 @@
+"""
+This notebook is designed to be executed by the Spark Declarative Pipelines engine.
+Jobs & Pipelines UI > ETL Pipeline > pointing at this notebook
+Save and Run
+"""
+
+
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
