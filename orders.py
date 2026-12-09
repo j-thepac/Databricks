@@ -2,7 +2,7 @@ from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 from pyspark.sql.types import *
-
+# ---------------- Bronze  ----------------
 @dp.table(name="salesdev.bronze.orders")
 def bronze():
     df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
@@ -12,14 +12,15 @@ def bronze():
     .load("/Volumes/test/s/test_volume")
     .withColumn("ts", F.current_timestamp()) )
     return  df.toDF(*[c.strip().replace(" ", "") for c in df.columns])
-
+# ---------------- Silver ----------------
 @dp.table(name="salesdev.silver.orders")    
 def silver():
     df=spark.readStream.table("salesdev.bronze.orders")
     df=df.na.drop(subset=["OrderID","Country","Sales"])
     df=df.dropDuplicates()
     return df
-# ---------------- Country CDC Source ----------------
+# ----------------GOld ----------------
+#dimcountry
 @dp.temporary_view()
 def country_view():
     df = spark.readStream.table("salesdev.silver.orders")
@@ -28,14 +29,17 @@ def country_view():
     
 dp.create_streaming_table("salesdev.gold.dimcountry")
 dp.create_auto_cdc_flow(target="salesdev.gold.dimcountry",source="country_view",keys=["Country"],sequence_by=F.col("ts"), except_column_list=["ts"], stored_as_scd_type=2)
-#---------------------
+
+#dimdate
 @dp.materialized_view(name="salesdev.gold.dimdate")
 def dimdate():
     df = spark.range(1, 2000)
     df = df.withColumn("dt", F.date_add(F.lit("2015-01-01").cast("date"), df.id.cast(IntegerType() )))\
         .withColumn("skeydate", F.date_format("dt", "yyyyMMdd").cast("int"))
     return df.select("skeydate","dt")
-#---------------------
+
+
+#Fact
 @dp.table(name="salesdev.gold.factorders")
 def orders_fact():
     orders = spark.readStream.table("salesdev.silver.orders").alias("o")
