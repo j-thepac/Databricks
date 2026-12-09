@@ -15,7 +15,10 @@
         - Declarative Framework using Decorator Patterns
         - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
         - Pipeline created from Pipelines will auto appear in pipelines
-        - Parameters : Notebook > Wheel > Add Parameters> Use ${}
+        - Notebook > Settings:
+          - open Notebook > Settings  
+          - Meta Data , Compute , env , pip , Config , Parameters , Tags
+          - Parameters Access ${}
     - Jobs (Orchestrate Pipeline)
         - TYpes : JOb , ETL pipeline
         - Scheduled and Trigger
