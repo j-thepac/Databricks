@@ -25,7 +25,7 @@ dbutils.fs.put( f"dbfs:/Volumes/c/s/v/data.csv", v, True)
 
 # Add new file 
 v2="""id,name,dept,sal,dt
-1,A,IT,1000,2026-10-29 08:00:00
+1,A_new,IT,1000,2026-10-29 08:00:00
 14,Z,IT,700,2026-10-29 09:00:00
 """
 dbutils.fs.put("/Volumes/c/s/v/data2.csv",v2,True)
