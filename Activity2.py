@@ -36,57 +36,66 @@ drop catalog c cascade
 ```
 
 
-
-
-from pyspark import pipelines as dp
+#-----------------------------------logic.py----------------
 from pyspark.sql import functions as F
-from pyspark.sql.types import *
-#------------------------------
+
+def bronze_df(raw): return raw.withColumn("ingesttime", F.current_timestamp())
+
+def silver_df(df):
+    for c in df.columns:
+        df = df.withColumnRenamed(c, c.replace(" ", "").strip())
+    return df.fillna(0)
+
+def dimdate_df(spark):
+    df = spark.range(1, 2000)
+    df = df.withColumn("date", F.date_add(F.lit("2026-01-01").cast("date"), df.id.cast("int")))
+    return df.withColumn("skeydate", F.date_format("date", "yyyyMMdd").cast("int"))
+
+def emp_df(df):
+    df = df.select("id", "name", "dt").dropDuplicates(["id"])
+    return df.withColumn("skeyemp", F.abs(F.hash("id").cast("int")))
+
+def current_dimemp(spark):
+    return spark.read.table("c.s.dimemp").filter(F.col("__END_AT").isNull())
+
+def fact_df(s, e, d):
+    df = s.alias("s") \
+        .join(e.alias("e"), F.expr("s.id=e.id"), "left") \
+        .join(d.alias("d"), F.expr("to_date(s.dt)=d.date"), "left")
+    return df.select("s.*", "e.skeyemp", "d.skeydate")
+
+#--------------------------------------ETL pipleine--------------------------------
+from pyspark import pipelines as dp
+import logic
+
 @dp.table(name="c.s.b")
 def bronze():
-    df= spark.readStream.format("cloudFiles") \
-        .option("cloudFiles.format", "csv") \
-        .option("cloudFiles.inferColumnTypes", "true")\
-        .option("cloudFiles.schemaEvolutionMode", "rescue")\
-        .option("cloudFiles.schemaLocation", "/Volumes/c/s/v/chkpt")\
-        .option("path","/Volumes/c/s/v")\
-        .load()\
-        .withColumn("ingesttime", F.current_timestamp())
-    return df
+    raw = spark.readStream.format("cloudFiles") \
+        .option("cloudFiles.format", "csv")\
+        .option("cloudFiles.schemaLocation", "dbfs:/Volumes/c/s/v/chkpt")\
+        .option("cloudFiles.schemaEvolutionMode", "addNewColumns")\
+        .option("cloudFiles.maxFilesPerTrigger", 1)\
+        .load("dbfs:/Volumes/c/s/v/")
+    return logic.bronze_df(raw)
 
 @dp.table(name="c.s.s")
 def silver():
-    df= spark.readStream.table("c.s.b")\
-        .withColumn("dt" , F.date_format( F.col("dt"), "yyyy-MM-dd"))
-    return df
-#-------------------------
+    return logic.silver_df(spark.readStream.table("c.s.b"))
+
 @dp.materialized_view(name="c.s.dimdate")
 def dimdate():
-    df= spark.range(1,2000)\
-        .withColumn("date",F.date_add( F.lit('2026-01-01').cast(DateType()) , F.col("id").cast(IntegerType())) )
-    df = df.withColumn("skeydate", F.date_format( F.col("date"), "yyyyMMdd" ).cast(IntegerType()))
-    return df
+    return logic.dimdate_df(spark)
 
-@dp.temporary_view
-def view_name():
-    df= spark.readStream.table("c.s.s")\
-        .select("name","sal","dt","ingesttime")\
-        .distinct()\
-        .withColumn("skeyname" , F.abs(F.hash(F.col("name"))).cast(IntegerType()))
-    return df
+@dp.temporary_view()
+def view_Emp():
+    return logic.emp_df(spark.readStream.table("c.s.s"))
 
 dp.create_streaming_table(name="c.s.dimemp")
-dp.create_auto_cdc_flow(target="c.s.dimemp", source="view_name" , keys=["name"],sequence_by="dt" , except_column_list=["ingesttime","dt"] , stored_as_scd_type=2)
-#------------------------------
-@dp.table(name= "c.s.fact")
-def fact():
-    df =spark.readStream.table("c.s.s")
-    dimDate= spark.read.table("c.s.dimdate")
-    dimemp = spark.read.table("c.s.dimemp").filter(F.col("__END_AT").isNull())
+dp.create_auto_cdc_flow(target="c.s.dimemp", source="view_Emp", keys=["id"], sequence_by="dt", except_column_list=["dt"], stored_as_scd_type=2)
 
-    df=df.join(dimDate,(F.date_format(df.dt.cast(DateType()) , 'yyyy-MM-dd')==dimDate.date),"left")\
-        .join(dimemp, (df.name==dimemp.name),"left")\
-        .select(df.sal,dimDate.skeydate.alias("skeydate"),dimemp.skeyname.alias("skeyname"))
-    return df
-
-
+@dp.table(name="c.s.fact")
+def gold():
+    s = spark.readStream.table("c.s.s")
+    e = logic.current_dimemp(spark)
+    d = spark.read.table("c.s.dimdate").select("date", "skeydate")
+    return logic.fact_df(s, e, d)
