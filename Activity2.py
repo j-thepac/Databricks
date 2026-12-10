@@ -1,3 +1,41 @@
+```
+spark.sql("CREATE CATALOG C")
+spark.sql("Use Catalog C")
+spark.sql("create schema s")
+spark.sql("use schema s")
+spark.sql("CREATE VOLUME  c.s.v")
+v="""id,name,dept,sal,dt
+1,A,IT,900,2026-10-20 08:00:00
+2,B,IT,700,2026-10-20 09:00:00
+3,C,IT,700,2026-10-21 10:00:00
+4,D,IT,400,2026-10-21 11:00:00
+5,E,HR,800,2026-10-22 12:00:00
+6,F,HR,600,2026-10-23 13:00:00
+7,G,HR,500,2026-10-24 14:00:00
+8,H,HR,300,2026-10-25 15:00:00
+9,I,Sales,900,2026-10-26 16:00:00
+10,J,Sales,800,2026-10-27 17:00:00
+11,K,Sales,600,2026-10-28 18:00:00
+12,L,Sales,400,2026-10-29 19:00:00
+13,l,Sales,NULL,2026-10-29 19:00:00
+"""
+dbutils.fs.put( f"dbfs:/Volumes/c/s/v/data.csv", v, True)
+
+
+# Add new file 
+v2="""id,name,dept,sal,dt
+1,A,IT,1000,2026-10-29 08:00:00
+14,Z,IT,700,2026-10-29 09:00:00
+"""
+dbutils.fs.put("/Volumes/c/s/v/data2.csv",v2,True)
+
+# Test history 
+drop catalog c cascade
+
+```
+
+
+
 
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
@@ -51,38 +89,3 @@ def fact():
     return df
 
 
-```
-spark.sql("CREATE CATALOG C")
-spark.sql("Use Catalog C")
-spark.sql("create schema s")
-spark.sql("use schema s")
-spark.sql("CREATE VOLUME  c.s.v")
-v="""id,name,dept,sal,dt
-1,A,IT,900,2026-10-20 08:00:00
-2,B,IT,700,2026-10-20 09:00:00
-3,C,IT,700,2026-10-21 10:00:00
-4,D,IT,400,2026-10-21 11:00:00
-5,E,HR,800,2026-10-22 12:00:00
-6,F,HR,600,2026-10-23 13:00:00
-7,G,HR,500,2026-10-24 14:00:00
-8,H,HR,300,2026-10-25 15:00:00
-9,I,Sales,900,2026-10-26 16:00:00
-10,J,Sales,800,2026-10-27 17:00:00
-11,K,Sales,600,2026-10-28 18:00:00
-12,L,Sales,400,2026-10-29 19:00:00
-13,l,Sales,NULL,2026-10-29 19:00:00
-"""
-dbutils.fs.put( f"dbfs:/Volumes/c/s/v/data.csv", v, True)
-
-
-# Add new file 
-v2="""id,name,dept,sal,dt
-1,A,IT,1000,2026-10-29 08:00:00
-14,Z,IT,700,2026-10-29 09:00:00
-"""
-dbutils.fs.put("/Volumes/c/s/v/data2.csv",v2,True)
-
-# Test history 
-drop catalog c cascade
-
-```
