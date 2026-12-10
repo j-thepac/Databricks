@@ -1,13 +1,14 @@
 # Databricks
 - Databricks is Managed spark Platform
-- Everything Stored as Delta Lake
-- ML
-  - Mosaic AI
-  - Model Serving using API using ML flow
-  - Model Evaluation , Model TUne , Model Comparison
-  - Govern , Monitor and Cost Analysis
-- 2 parts : 1.Connection ,SDP ,Job   2.Catalog ,Deployment ,Governane ,others 
-    - Unit Catalog :
+- Everything Stored as Delta Tables
+- Unity Catalog
+  - centralized data governance and management layer.
+  - Delta Tables stored in 3 level : Catalog.Schema.Table
+  - Hosted on AWS eg: Catalog > Settings  > Metastore
+  - Important : Catalog , Schema , Table , Volume (Blob) , Connection , Secret
+  - spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
+  - Unit Metastore : Select Catalog > Settings > Metastore
+- Databricks Coding x 3 :
     - Connection
         - Data can reside in any Cloud Vendor
         - Provides NO code Connectors
@@ -20,7 +21,9 @@
           - Meta Data , Compute , env , pip , Config , Parameters , Tags
           - Parameters Access ":name"
     - Jobs (Orchestrate Pipeline)
-        - TYpes : JOb , ETL pipeline
+        - Types :
+          - JOb=  normal python script , ipynb , SQL
+          - ETL pipeline = SDP/LDP
         - Scheduled and Trigger
           - Option in job
           - Types : Scheduled ,File arrival ,Table Update ,Continuous ,Model update ,Job Complete
@@ -29,6 +32,7 @@
           - Add more notebooks in task
           - Add Trigger or run manually
           - Runs Tab to monitor run
+- Other Activities
     - Deployment
       - Files : pipeline.yml, databricks.yml and srccode.py
       - Git Repo > pull > New Branch > Create Bundle ( 1 time operation) > push
@@ -39,6 +43,11 @@
         - .dbc file to import template Eg: Folder Structure , Schema etc., 
         - Genie to Create Dashboard , Schedule 
         - Lakebase
+- ML
+  - Model Serving using API using ML flow
+  - Model Evaluation , Model TUne , Model Comparison
+  - Govern , Monitor and Cost Analysis
+
 ## Basic Code 
 ```
 spark.sql("""create catalog c""")
@@ -268,27 +277,7 @@ Activity :
 ## Workspace : 
 - Base Location : Workspace > Workspace > Users > user email 
 - Imp Components : Folder ,GitFolder ,Bundle ,NB ,ETL Pipeline,Job , Alert 
-  
-## Catalog 
-- Used to Store Data
-- Catalogs created on AWS eg: Catalog > Settings  > Metastore
-- Unity Catalog :centralized data governance and management layer.
-    - Catalogs, schemas, Tables(Delta) , views 
-    - External Location : S3
-    - Location : Gdrive ,OneDrive ,Git ,API ,HTTP ,DB ,SNOW etc., 
-    - Volume: 
-        - Upload Files (similar Blob /S3) 
-        - Types: Managed (Managed by Databricks) and External (Managed by External Location)
-        - Inside Catalog.Schema
-        - spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
-    - Model 
-    - Secret 
-    - Credential
-    - Connection 
-    - Others : Service ,Skill ,Metric View
 
-- Unit Metastore : Select Catalog > Settings > Metastore
-  
 ## Data Governance :
 1. RBAC
 2. User --> Group <---- Access
