@@ -17,6 +17,7 @@ v="""id,name,dept,sal,dt
 10,J,Sales,800,2026-10-27 17:00:00
 11,K,Sales,600,2026-10-28 18:00:00
 12,L,Sales,400,2026-10-29 19:00:00
+12,L,Sales,400,2026-10-29 20:00:00
 13,l,Sales,NULL,2026-10-29 19:00:00
 """
 dbutils.fs.put( f"dbfs:/Volumes/c/s/v/data.csv", v, True)
