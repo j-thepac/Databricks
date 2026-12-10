@@ -39,7 +39,14 @@ drop catalog c cascade
 #-----------------------------------logic.py----------------
 from pyspark.sql import functions as F
 
-def bronze_df(raw): return raw.withColumn("ingesttime", F.current_timestamp())
+def bronze_df(spark):
+    raw = spark.readStream.format("cloudFiles") \
+        .option("cloudFiles.format", "csv")\
+        .option("cloudFiles.schemaLocation", "dbfs:/Volumes/c/s/v/chkpt")\
+        .option("cloudFiles.schemaEvolutionMode", "addNewColumns")\
+        .option("cloudFiles.maxFilesPerTrigger", 1)\
+        .load("dbfs:/Volumes/c/s/v/")
+    return raw.withColumn("ingesttime", F.current_timestamp())
 
 def silver_df(df):
     for c in df.columns:
@@ -69,26 +76,16 @@ from pyspark import pipelines as dp
 import logic
 
 @dp.table(name="c.s.b")
-def bronze():
-    raw = spark.readStream.format("cloudFiles") \
-        .option("cloudFiles.format", "csv")\
-        .option("cloudFiles.schemaLocation", "dbfs:/Volumes/c/s/v/chkpt")\
-        .option("cloudFiles.schemaEvolutionMode", "addNewColumns")\
-        .option("cloudFiles.maxFilesPerTrigger", 1)\
-        .load("dbfs:/Volumes/c/s/v/")
-    return logic.bronze_df(raw)
+def bronze(): return logic.bronze_df(spark)
 
 @dp.table(name="c.s.s")
-def silver():
-    return logic.silver_df(spark.readStream.table("c.s.b"))
+def silver(): return logic.silver_df(spark.readStream.table("c.s.b"))
 
 @dp.materialized_view(name="c.s.dimdate")
-def dimdate():
-    return logic.dimdate_df(spark)
+def dimdate(): return logic.dimdate_df(spark)
 
 @dp.temporary_view()
-def view_Emp():
-    return logic.emp_df(spark.readStream.table("c.s.s"))
+def view_Emp(): return logic.emp_df(spark.readStream.table("c.s.s"))
 
 dp.create_streaming_table(name="c.s.dimemp")
 dp.create_auto_cdc_flow(target="c.s.dimemp", source="view_Emp", keys=["id"], sequence_by="dt", except_column_list=["dt"], stored_as_scd_type=2)
@@ -99,3 +96,4 @@ def gold():
     e = logic.current_dimemp(spark)
     d = spark.read.table("c.s.dimdate").select("date", "skeydate")
     return logic.fact_df(s, e, d)
+
