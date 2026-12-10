@@ -31,6 +31,7 @@
           - Runs Tab to monitor run
     - Deployment
       - Files : pipeline.yml, databricks.yml and srccode.py
+      - Git Repo > pull > New Branch > Create Bundle ( 1 time operation) > push
     - Governance :
         - clean Room : Shared spaced for collaboration with external vendors 
         - Data Sharing /Delta Sharing
