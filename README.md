@@ -52,10 +52,9 @@
 ```
 spark.sql("""create catalog c""")
 spark.sql("""create schema s""")
-spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
-spark.read.table("c.s.t")
-spark.sql("DROP TABLE IF EXISTS c.s.t")
+spark.sql("""create volume v c.s.v""")
 %sql
+SHOW CATALOGS
 DROP CATALOG c CASCADE
 #--------- Volumes --------
 source = "s3://your-bucket/bronze/orders/"
@@ -64,6 +63,11 @@ dbutils.fs.cp(source, target, recurse=True)
 dbutile.fs.ls("s3://bucketname/src") -- test
 dbutils.widgets.text("v","a")
 dbutils.widgets.get("v")
+#------------ Creata Data ----------
+spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
+spark.read.table("c.s.t")
+spark.sql("DROP TABLE IF EXISTS c.s.t")
+
 #----------Auto Loaders ------------
 df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
     .option("cloudFiles.inferColumnTypes", "true")
