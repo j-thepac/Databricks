@@ -54,6 +54,11 @@ spark.sql("""create catalog c""")
 spark.sql("""create schema s""")
 spark.sql("""create volume v c.s.v""")
 %sql
+Create catalog if not exists c;
+use catalog c ;
+Create schema if not exists c.s ; 
+use c.s ; 
+create volume if not exists c.s.v;
 SHOW CATALOGS
 DROP CATALOG c CASCADE
 #--------- Volumes --------
