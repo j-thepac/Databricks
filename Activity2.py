@@ -28,7 +28,7 @@ v2="""id,name,dept,sal,dt
 1,A_new,IT,1000,2026-10-29 08:00:00
 14,Z,IT,700,2026-10-29 09:00:00
 """
-dbutils.fs.put("/Volumes/c/s/v/data2.csv",v2,True)
+dbutils.fs.put("/Volumes/c/s/v/data/2.csv",v2,True)
 
 # Test history 
 drop catalog c cascade
