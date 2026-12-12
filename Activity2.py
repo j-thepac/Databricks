@@ -52,7 +52,6 @@ def bronze():
 
 @dp.table(name="c.s.s")
 @dp.expect_or_drop("valid_id", "id IS NOT NULL")
-@dp.expect_or_drop("valid_dt", "dt IS NOT NULL")
 def silver():
     df=spark.readStream.table("c.s.b")
     for c in df.columns:  df=df.withColumnRenamed(c,c.replace(" ","_").strip())
