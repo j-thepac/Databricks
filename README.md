@@ -100,22 +100,16 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 - Clean Room 
 
 ## Spark Declarative Pipelines : 
-@dp.table vs @dp.materialized_view
-  - @dp.table :
-      - spark.readStream.table (Fact)  # only new rows since last update (checkpoint)
-      - spark.read.table (Dim)         # Read whole table every updatw
-      - Initial load is Full and subsequent runs=  newly arriving records.
-  - @dp.materialized_view :
-      - spark.read.table
-      - aggregations, statictables , joins, and business metrics.
-```
-@dp.table(name="salesdev.silver.orders")
-def silver(): return spark.readStream.table("salesdev.bronze.orders") # increamental Load
+- @dp.table :
+  - spark.readStream.table (Fact)  # only new rows since last update (checkpoint)
+  - spark.read.table (Dim)         # Read whole table every updatw
+  - Initial load is Full and subsequent runs=  newly arriving records.
 
-@dp.materialized_view(name="salesdev.gold.dimdate")
-def dimcountry(): return spark.range(1,100)
-    
-```
+- @dp.materialized_view :          #Recompute Whole Table on Full Refresh / Logic Change
+  - spark.read.table
+  - aggregations, statictables , joins, and business metrics.
+- dp.create_auto_cdc_from_snapshot_flow   #df=spark.read.table
+- dp.create_auto_cdc_flow                 #df=spark.readstream.table
 ```
 from pyspark import pipelines as dp
 
@@ -131,14 +125,14 @@ def trips_stream():
 @dp.materialized_view(name="target",partioncol,cluster_by,schema,refresh,filter)
 def trips_batch():
     # df=spark.read.format("json").load("path") 
-    # df=spark.sql("SELECT * FROM c.s.t")   # create 
+    # df=spark.sql("SELECT * FROM c.s.t")   # create
+    # return spark.range(1,100)
     df= spark.read.table("c.s.st") # "samples.nyctaxi.trips"
     return df
 
 #--------------VIEW  --------------
 @dp.temporary_view()
 def view(): return spark.table("c.s.t")
-
 #-------------- SCD --------------
 dp.create_streaming_table("c.s.t")
 dp.create_auto_cdc_flow(
