@@ -37,63 +37,50 @@ drop catalog c cascade
 
 
 #-----------------------------------logic.py----------------
-from pyspark.sql import functions as F
-
-def bronze_df(spark):
-    raw = spark.readStream.format("cloudFiles") \
-        .option("cloudFiles.format", "csv")\
-        .option("cloudFiles.schemaLocation", "dbfs:/Volumes/c/s/v/chkpt")\
-        .option("cloudFiles.schemaEvolutionMode", "addNewColumns")\
-        .option("cloudFiles.maxFilesPerTrigger", 1)\
-        .load("dbfs:/Volumes/c/s/v/")
-    return raw.withColumn("ingesttime", F.current_timestamp())
-
-def silver_df(df):
-    for c in df.columns:
-        df = df.withColumnRenamed(c, c.replace(" ", "").strip())
-    return df.fillna(0)
-
-def dimdate_df(spark):
-    df = spark.range(1, 2000)
-    df = df.withColumn("date", F.date_add(F.lit("2026-01-01").cast("date"), df.id.cast("int")))
-    return df.withColumn("skeydate", F.date_format("date", "yyyyMMdd").cast("int"))
-
-def emp_df(df):
-    df = df.select("id", "name", "dt").dropDuplicates(["id"])
-    return df.withColumn("skeyemp", F.abs(F.hash("id").cast("int")))
-
-def current_dimemp(spark):
-    return spark.read.table("c.s.dimemp").filter(F.col("__END_AT").isNull())
-
-def fact_df(s, e, d):
-    df = s.alias("s") \
-        .join(e.alias("e"), F.expr("s.id=e.id"), "left") \
-        .join(d.alias("d"), F.expr("to_date(s.dt)=d.date"), "left")
-    return df.select("s.*", "e.skeyemp", "d.skeydate")
-
-#--------------------------------------ETL pipleine--------------------------------
 from pyspark import pipelines as dp
-import logic
+from pyspark.sql import functions as F
+from pyspark.sql.types import *
 
-@dp.table(name="c.s.b")
-def bronze(): return logic.bronze_df(spark)
+@dp.table(name='c.s.b')
+def bronze():
+    df= spark.readStream.format("cloudFiles").option("cloudFiles.format","csv")\
+        .option("cloudFiles.schemaLocation","dbfs:/Volumes/c/s/v/schema")\
+        .option("cloudFiles.schemaEvolutionMode","addNewColumns")\
+        .load("dbfs:/Volumes/c/s/v/data")\
+        .withColumn("ingestTime",F.current_timestamp())
+    return df
 
 @dp.table(name="c.s.s")
-def silver(): return logic.silver_df(spark.readStream.table("c.s.b"))
-
-@dp.materialized_view(name="c.s.dimdate")
-def dimdate(): return logic.dimdate_df(spark)
+@dp.expect_or_drop("valid_id", "id IS NOT NULL")
+@dp.expect_or_drop("valid_dt", "dt IS NOT NULL")
+def silver():
+    df=spark.readStream.table("c.s.b")
+    for c in df.columns:  df=df.withColumnRenamed(c,c.replace(" ","_").strip())
+    return df
+#------------\
+@dp.materialized_view(name="c.s.dimdate") # Recompute entire table on refresh / Logic chnage 
+def dimdate():
+    df= spark.range(0,2000,1)
+    df=df.withColumn("date" , F.date_add(F.lit('2026-01-01').cast("date") , F.col("id").cast("int")))
+    df=df.withColumn("skeydate" , F.date_format( F.col("date") , 'yyyyMMdd'))
+    return df
 
 @dp.temporary_view()
-def view_Emp(): return logic.emp_df(spark.readStream.table("c.s.s"))
+@dp.expect_or_drop("valid_id", "id IS NOT NULL")
+def viewemp():
+    df = spark.readStream.table("c.s.s").select("id", "name", "dt")
+    return df.withColumn("skeyemp", F.abs(F.xxhash64("id")) )
 
 dp.create_streaming_table(name="c.s.dimemp")
-dp.create_auto_cdc_flow(target="c.s.dimemp", source="view_Emp", keys=["id"], sequence_by="dt", except_column_list=["dt"], stored_as_scd_type=2)
+dp.create_auto_cdc_flow(source="viewemp", target="c.s.dimemp",keys=["id"],sequence_by="dt",stored_as_scd_type=2, track_history_except_column_list=["dt", "skeyemp" ,"id"])
 
-@dp.table(name="c.s.fact")
-def gold():
-    s = spark.readStream.table("c.s.s")
-    e = logic.current_dimemp(spark)
-    d = spark.read.table("c.s.dimdate").select("date", "skeydate")
-    return logic.fact_df(s, e, d)
+@dp.table(name="c.s.factOrder") #stream-static joins 
+def factOrder():
+    df=spark.readStream.table("c.s.s")
+    dfDate=spark.read.table("c.s.dimdate")
+    dfEmp=spark.read.table("c.s.dimemp").filter("__END_AT IS NULL")
+    resdf=df.join(dfDate, df.dt.cast("date") == dfDate.date, "left")\
+            .join(dfEmp, df.id == dfEmp.id, "left")\
+            .select(df.id, df.name, dfDate.skeydate, dfEmp.skeyemp, df.sal.cast("double").alias("sal"))
+    return resdf
 
