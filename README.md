@@ -102,8 +102,8 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 ## Spark Declarative Pipelines : 
 @dp.table vs @dp.materialized_view
   - @dp.table :
-      - spark.readStream.table (Fact)
-      - spark.read.table (Dim)
+      - spark.readStream.table (Fact)  # only new rows since last update (checkpoint)
+      - spark.read.table (Dim)         # Read whole table every updatw
       - Initial load is Full and subsequent runs=  newly arriving records.
   - @dp.materialized_view :
       - spark.read.table
