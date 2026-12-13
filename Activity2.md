@@ -1,3 +1,28 @@
+## Activity 2
+- env: sales_dev and sales_prod 
+- branch: main and feat
+- Read streaming Files S3 
+- LDP 
+- Medallion
+    - Catalog name picked at run time 
+    - Bronze : 
+        - Delta Format
+        - stream and new files only
+        - Clean Column
+        - TS
+    - Silver :
+        - Delta Format
+        - Validation
+        - remove Null  , DeDuplication
+    - Gold :
+        - Star Schema by Normalizing Orders
+            - dimcountry = type2 
+            - dimdate = materialised view 
+            - factorders = streamingtable , join using spark.read
+
+- Pipeline 
+- Deploy to Prod
+
 ```
 spark.sql("CREATE CATALOG C")
 spark.sql("Use Catalog C")
@@ -34,7 +59,7 @@ dbutils.fs.put("/Volumes/c/s/v/data/2.csv",v2,True)
 drop catalog c cascade
 
 ```
-
+```
 
 #-----------------------------------logic.py----------------
 from pyspark import pipelines as dp
@@ -82,4 +107,4 @@ def factOrder():
             .join(dfEmp, df.id == dfEmp.id, "left")\
             .select(df.id, df.name, dfDate.skeydate, dfEmp.skeyemp, df.sal.cast("double").alias("sal"))
     return resdf
-
+```
