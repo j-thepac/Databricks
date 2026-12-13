@@ -50,6 +50,7 @@ OPTIMIZE T;
 ```
   - .option("cloudFiles.schemaEvolutionMode", "addNewColumns") # "rescue"
   - spark.read.format("csv").option("inferSchema", True).load(path)
+    
 - ML
   - Model Serving using API using ML flow
   - Model Evaluation , Model TUne , Model Comparison
