@@ -100,6 +100,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 - Clean Room 
 
 ## Spark Declarative Pipelines : 
+- Settings > Pipline > Triggered and Continous (Kafka)
 - @dp.table :
   - spark.readStream.table (Fact)  # only new rows since last update (checkpoint)
   - spark.read.table (Dim)         # Read whole table every updatw
