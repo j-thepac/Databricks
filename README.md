@@ -8,10 +8,11 @@
   - Important : Catalog , Schema , Table , Volume (Blob) , Connection , Secret
   - spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
   - Unit Metastore : Select Catalog > Settings > Metastore
-- Databricks Coding x 3 :
+- Databricks Coding : Connection , SDP/LDP , Jobs , Deployment , Governance
     - Connection
         - Data can reside in any Cloud Vendor
         - Provides NO code Connectors
+        - External Connection : AWS S3 
     - SDP (Spark Declarative pipleine / LDP (lakehouse)
         - Declarative Framework using Decorator Patterns
         - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
@@ -96,17 +97,15 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 ## Contents 
 - Workspace : Code / Project
 - Catalog : Store Data
-- Data Ingestion : Connect External Data 
 - Auto Loader : Managed Streaming Solution for File Drops
 - Data Governance
 - Jobs and Pipelines
 - SDP / LDP : LakeFlow Declarative Pipelines / Spark Declarative Pipelines 
 - DAB : Declarative Bundles (Deployment)
-- Databricks SQL (Query )
 - Genie (AI)
 - LakeFlow Designer /  Visual Prep (ADF)
-- Datbricks LakeBase
-- Databricks CLI for Calude Code Integration
+- Datbricks LakeBase : Managed PostgreSQL into the Databricks platform.
+- Databricks CLI 
 - Clean Room 
 
 ## Spark Declarative Pipelines : 
@@ -119,7 +118,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
   - Processes new incoming records; it won't automatically reprocess all old orders.
 
 - @dp.materialized_view :          
-  - Materialized View can refresh the join result to reflect the dimension update.Eg: Recompute Whole Table for referencial integrity
+  - In Fact Refreshs the join result to reflect the dimension update Eg: Recompute Whole Table for referencial integrity
   - spark.read.table
   - aggregations, statictables , joins, and business metrics.
   - Fact
@@ -133,7 +132,7 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
 ```
 from pyspark import pipelines as dp
 
-# kafka , s3 filedump, streamtable ,  AutoLoader (cloudFiles)
+#Streaming (kafka , s3 filedump, streamtable ,  AutoLoader (cloudFiles) )
 @dp.table(name="target" ,partion_col, cluster_by ,schema ,filter)
 def trips_stream():
     #df = spark.readStream.format("kafka").options(kbs="host","subscribe", "s").load()
@@ -180,13 +179,7 @@ def f():return spark.range(5)
 dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
 @dp.append_flow("dest")
 def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
-
 ```
-
-## Workspace : 
-- Base Location : Workspace > Workspace > Users > user email 
-- Imp Components : Folder ,GitFolder ,Bundle ,NB ,ETL Pipeline,Job , Alert 
-
 ## Data Governance :
 1. RBAC
 2. User --> Group <---- Access
