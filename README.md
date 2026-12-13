@@ -35,7 +35,7 @@
 - Other Activities
     - Deployment
       - Files : pipeline.yml, databricks.yml and srccode.py
-      - Git Repo > pull > New Branch > Create Bundle ( 1 time operation) > push
+      - Git Repo > pull > Create and Checkout Feat Branch > Create Bundle (1 time operation) > push
     - Governance :
         - clean Room : Shared spaced for collaboration with external vendors 
         - Data Sharing /Delta Sharing
@@ -138,7 +138,6 @@ def trips_batch():
     # return spark.range(1,100)
     df= spark.read.table("c.s.st") # "samples.nyctaxi.trips"
     return df
-
 #--------------SCD  --------------
 @dp.temporary_view()
 def tmp_view(): return spark.table("c.s.t")
@@ -172,64 +171,6 @@ dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
 def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 
 ```
-
-## Activity 2
-- env: sales_dev and sales_prod 
-- branch: main and feat
-- Read streaming Files S3 
-- LDP 
-- Medallion
-    - Catalog name picked at run time 
-    - Bronze : 
-        - Delta Format
-        - stream and new files only
-        - Clean Column
-        - TS
-    - Silver :
-        - Delta Format
-        - Validation
-        - remove Null  , DeDuplication
-    - Gold :
-        - Star Schema by Normalizing Orders
-            - dimcountry = type2 
-            - dimdate = materialised view 
-            - factorders = streamingtable , join using spark.read
-
-- Pipeline 
-- Deploy to Prod
-
-### Pre - Req  :
-1. S3 : Create Bucket (allow public access)  > src > Upload csv
-2. Git :  Create Git Repo with Readme.md
-3. Databricks Catalog 
-    - Create External Location to s3 "s3"
-    - Create Catalogs - sales_dev , sales_prod
-4. Databricks Project :
-    - Workspace > Create Git Folder (point to above location)
-    - Home > Git Folder > Pull changes
-    - Create branch 'feat' (on error : ck install)  and switch to 'feat'
-    - Home > Git Folder > Create Bundle > LakeFlow > Name=gbss, catalog=sales_dev ,no
-5. databricks.yml : change dev.catalog=sales_dev , prod.catalog=sales_prod
-6. Exploration
-    ```
-    # spark.sql("SELECT * FROM read_files('s3://bucket/src', format => 'csv', header => true)").display()
-    # spark.read.format("csv").options(path="bucket/src",header=True,inferSchema=True).load().display()
-    ```
-6. src/..transformations/create etl.py
-7. enable serveless Cluster
-8. etl.py : bronze()
-9. Using UI Workspace > Bundel Editor > Deployment tab
-    ``` alternate 
-    databricks bundle -h
-    databricks bundle validate -t dev
-    databricks bundle deploy -t dev
-    databricks bundle deploy -t dev --var="catalog=sales_dev"
-    ```
-10. Run Pipeline > Run full refresh
-11. Clean : 
-    - Databricks: Project , Catalog , Pipelines . Ext location 
-    - Git Repo
-    - Aws 
 
 ## Workspace : 
 - Base Location : Workspace > Workspace > Users > user email 
