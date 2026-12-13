@@ -30,7 +30,7 @@ SHOW TABLES;
 SHOW VOLUMES;
 SHOW VIEWS;
 
-LIST '/Volumes/learn_get_started_de_j_thepac/get_started_de/myfiles/'
+LIST '/Volumes/c/s/v/'
 
 Select * FROM information_schema.columns
 WHERE table_schema = 's' AND table_name = 't'
