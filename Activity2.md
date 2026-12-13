@@ -58,7 +58,7 @@ drop catalog c cascade
 
 ```
 ```
-
+#ETL PIPELINE
 #-----------------------------------logic.py----------------
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
