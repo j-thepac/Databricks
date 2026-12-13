@@ -1,7 +1,8 @@
-## Activity 2
-- env: sales_dev and sales_prod 
+# Activity 2 : ETL Pipeline (LDP / SDP )
+
+- dev and prod
 - branch: main and feat
-- LDP 
+- Create ETL Pipeline 
 - Medallion
     - Catalog name picked at run time 
     - Bronze : 
