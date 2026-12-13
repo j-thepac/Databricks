@@ -95,7 +95,7 @@ def viewemp():
     return df.withColumn("skeyemp", F.abs(F.xxhash64("id")) )
 
 dp.create_streaming_table(name="c.s.dimemp")
-dp.create_auto_cdc_flow(source="viewemp", target="c.s.dimemp",keys=["id"],sequence_by="dt",stored_as_scd_type=2, track_history_except_column_list=["dt", "skeyemp" ,"id"])
+dp.create_auto_cdc_flow(source="viewemp", target="c.s.dimemp",keys=["id"],sequence_by="dt",stored_as_scd_type=2, track_history_except_column_list=["dt", "skeyemp" ,"id"])  # except_column_list=["remove_cols"],
 
 @dp.table(name="c.s.factOrder") #stream-static joins 
 def factOrder():
