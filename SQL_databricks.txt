@@ -14,17 +14,22 @@
 
 %sql
 ----------------- Catalog , Schema , Volumes , Table 
-create catalog if not exists c;
-use catalog c;
-create schema if not exists s;
-use schema s;
-SELECT current_catalog(), current_schema();
+drop catalog if exists c cascade ; 
+
+create catalog if not exists c ;
+use catalog c ;
+
+create schema  if not exists s;
+use schema s ; 
+
+create volume if not exists c.s.v;
 
 SHOW SCHEMAS;
 SHOW CATALOGS
 SHOW TABLES;
 SHOW VOLUMES;
 SHOW VIEWS;
+
 LIST '/Volumes/learn_get_started_de_j_thepac/get_started_de/myfiles/'
 
 Select * FROM information_schema.columns
