@@ -33,23 +33,23 @@
           - Add Trigger or run manually
           - Runs Tab to monitor run
 - Other Activities
-    - Deployment
-      - Files : pipeline.yml, databricks.yml and srccode.py
-      - Git Repo > pull > Create and Checkout Feat Branch > Create Bundle (1 time operation) > push
-    - Governance :
-        - clean Room : Shared spaced for collaboration with external vendors 
-        - Data Sharing /Delta Sharing
-- OPTIMIZE , Z-Ordering ,Liquit clustering , VACUUM ,Schema Evolution
-  - OPTIMIZE c.s.t ZORDER BY (c1, c2); --Combines small files into larger files and Improves data locality
-  - VACUUM catalog.schema.orders; -- Deletes obsolete data files
-  - Liquid Clustering : Alternative to Partitioning and Z-Ordering)
+  - Deployment
+    - Files : pipeline.yml, databricks.yml and srccode.py
+    - Git Repo > pull > Create and Checkout Feat Branch > Create Bundle (1 time operation) > push
+  - Governance :
+      - clean Room : Shared spaced for collaboration with external vendors 
+      - Data Sharing /Delta Sharing
+  - OPTIMIZE , Z-Ordering ,Liquit clustering , VACUUM ,Schema Evolution
+    - OPTIMIZE c.s.t ZORDER BY (c1, c2); --Combines small files into larger files and Improves data locality
+    - VACUUM catalog.schema.orders; -- Deletes obsolete data files
+    - Liquid Clustering : Alternative to Partitioning and Z-Ordering)
 ```
 CREATE TABLE T ( id BIGINT,nm STRING) USING DELTA CLUSTER BY (id);
 COPY INTO T FROM '/Volumes/c/s/v/emp/' FILEFORMAT = CSV FORMAT_OPTIONS ('header' = 'true');
 OPTIMIZE T;
 ```
-  - .option("cloudFiles.schemaEvolutionMode", "addNewColumns") # "rescue"
-  - spark.read.format("csv").option("inferSchema", True).load(path)
+    - .option("cloudFiles.schemaEvolutionMode", "addNewColumns") # "rescue"
+    - spark.read.format("csv").option("inferSchema", True).load(path)
     
 - ML
   - Model Serving using API using ML flow
