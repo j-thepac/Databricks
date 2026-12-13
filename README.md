@@ -104,7 +104,6 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
   - Dim
   - Processes new incoming records; it won't automatically reprocess all old orders.
 
-
 - @dp.materialized_view :          
   - Materialized View can refresh the join result to reflect the dimension update.Eg: Recompute Whole Table for referencial integrity
   - spark.read.table
@@ -137,14 +136,15 @@ def trips_batch():
     df= spark.read.table("c.s.st") # "samples.nyctaxi.trips"
     return df
 
-#--------------VIEW  --------------
+#--------------SCD  --------------
 @dp.temporary_view()
-def view(): return spark.table("c.s.t")
-#-------------- SCD --------------
+def tmp_view(): return spark.table("c.s.t")
+
 dp.create_streaming_table("c.s.t")
 dp.create_auto_cdc_flow(
-    target="c.s.t",source="c.s.emp",
-    keys=["Country"],sequence_by=F.col("ts"),except_column_list=["ts"], track_history_except_column_list=[]
+    target="c.s.t",source="tmp_view"
+    ,keys=["Country"],sequence_by=F.col("ts")
+    ,except_column_list=["remove_cols"], track_history_except_column_list=["track_change"]
     ,stored_as_scd_type=2)
 
 # DATABASE 
@@ -167,6 +167,7 @@ def f():return spark.range(5)
 dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
 @dp.append_flow("dest")
 def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
+
 ```
 
 ## Activity 1 
