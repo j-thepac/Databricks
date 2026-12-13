@@ -68,7 +68,10 @@ dbutils.widgets.get("v")
 spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
 spark.read.table("c.s.t")
 spark.sql("DROP TABLE IF EXISTS c.s.t")
-
+#------------- External Data -----------------------
+#Pre-Req: External Connection
+spark.sql("SELECT * FROM read_files('s3://bucket/src', format => 'csv', header => true)").display()
+spark.read.format("csv").options(path="s3://bucket/src",header=True,inferSchema=True).load().display()
 #----------Auto Loaders ------------
 df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
     .option("cloudFiles.inferColumnTypes", "true")
