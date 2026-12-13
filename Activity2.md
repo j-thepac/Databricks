@@ -1,7 +1,6 @@
 ## Activity 2
 - env: sales_dev and sales_prod 
 - branch: main and feat
-- Read streaming Files S3 
 - LDP 
 - Medallion
     - Catalog name picked at run time 
@@ -16,10 +15,9 @@
         - remove Null  , DeDuplication
     - Gold :
         - Star Schema by Normalizing Orders
-            - dimcountry = type2 
+            - dimcountry = type2 , streaming Table
             - dimdate = materialised view 
-            - factorders = streamingtable , join using spark.read
-
+            - factorders = MV , join using spark.read
 - Pipeline 
 - Deploy to Prod
 
