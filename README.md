@@ -139,9 +139,9 @@ def view(): return spark.table("c.s.t")
 #-------------- SCD --------------
 dp.create_streaming_table("c.s.t")
 dp.create_auto_cdc_flow(
-    target="c.s.t",source="c.s.emp",keys=["Country"],sequence_by=F.col("ts"),except_column_list=["ts"], stored_as_scd_type=2) #1
-
-# except_column_list (Change consider all columns except) , sequence_by (ts =latest record tracked )
+    target="c.s.t",source="c.s.emp",
+    keys=["Country"],sequence_by=F.col("ts"),except_column_list=["ts"], track_history_except_column_list=[]
+    ,stored_as_scd_type=2)
 
 # DATABASE 
 dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,history_except_cols,once,name)
