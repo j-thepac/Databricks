@@ -29,33 +29,23 @@ LIST '/Volumes/learn_get_started_de_j_thepac/get_started_de/myfiles/'
 
 Select * FROM information_schema.columns
 WHERE table_schema = 's' AND table_name = 't'
------------------------- Variables , Select ---------
-DECLARE OR REPLACE VARIABLE c STRING;
-DECLARE OR REPLACE VARIABLE s STRING;
-SET VAR c = "c";
-SET VAR s = "s";
-SELECT * FROM read_files('/Volumes/' || c || '/' || s || '/myfiles/employees.csv')
---------------------------Create Table -----------------
+--------------------------Create Table x 3 -----------------
 CREATE TABLE IF NOT EXISTS ctas AS
 SELECT * FROM read_files('/Volumes/' || c || '/' || s || '/myfiles/employees.csv',format => 'csv',header => true, inferSchema => true);
 
+CREATE TABLE IF NOT EXISTS T ( id INT, name STRING,); 
+COPY INTO T FROM '/Volumes/s/c/1 FILEFORMAT=CSV FORMAT_OPTIONS('header' = 'true', 'inferSchema' = 'true') --Increamental / idempotency (Rerun again load 0 recs) 
+
 -- UI : Catalog > Schema > + > Creata Table > Upload 
-
--- COPY INTO :  Load to Existing table , Increamental Load , idempotency (Rerun again load 0 recs)
-CREATE TABLE IF NOT EXISTS T ( id INT, name STRING,);
-COPY INTO T FROM '/Volumes/s/c/myfiles' FILEFORMAT = CSV FORMAT_OPTIONS('header' = 'true', 'inferSchema' = 'true')
-
 ----------------------------Insert Overwrite 
-
 INSERT OVERWRITE T
-SELECT * FROM S;  -- Replace T with S
+SELECT * FROM S;  -- Replace all rec in T with S
 ----------------------------View --------------
 create or replace temp view tv as 
 select * from new_employees ;
 
 create or replace view v as 
 select * from new_employees ; -- CREATE OR ALTER VIEW v   -- SQL Server
-
 
 ------- History and Timetravel 
 DESCRIBE HISTORY employees; --  OPTIMIZE Row auto added to ensure tables run efficiently.
