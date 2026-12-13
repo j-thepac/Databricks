@@ -65,6 +65,8 @@ from pyspark import pipelines as dp
 from pyspark.sql import functions as F
 from pyspark.sql.types import *
 
+c = spark.conf.get("catalog","c")
+
 @dp.table(name='c.s.b')
 def bronze():
     df= spark.readStream.format("cloudFiles").option("cloudFiles.format","csv")\
