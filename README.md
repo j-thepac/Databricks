@@ -114,14 +114,14 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
   - spark.readStream.table (Fact)  # only new rows since last update (checkpoint)
   - spark.read.table (Dim)         # Read whole table every updatw
   - Initial load is Full and subsequent runs=  newly arriving records.
-  - Dim
-  - Processes new incoming records; it won't automatically reprocess all old orders.
+  - Fact 
+  - Append incoming records; it won't automatically reprocess all old orders.
 
 - @dp.materialized_view :          
   - In Fact Refreshs the join result to reflect the dimension update Eg: Recompute Whole Table for referencial integrity
   - spark.read.table
   - aggregations, statictables , joins, and business metrics.
-  - Fact
+  - DateDIm , Business logic 
     
 - dp.create_auto_cdc_from_snapshot_flow
   - df=spark.read.table #source
