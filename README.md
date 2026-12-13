@@ -102,11 +102,17 @@ df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
   - spark.read.table (Dim)         # Read whole table every updatw
   - Initial load is Full and subsequent runs=  newly arriving records.
 
-- @dp.materialized_view :          #Recompute Whole Table on Full Refresh / Logic Change
+- @dp.materialized_view :          
+  - Recompute Whole Table on Full Refresh / Logic Change
   - spark.read.table
   - aggregations, statictables , joins, and business metrics.
-- dp.create_auto_cdc_from_snapshot_flow   #df=spark.read.table
-- dp.create_auto_cdc_flow                 #df=spark.readstream.table
+    
+- dp.create_auto_cdc_from_snapshot_flow
+  - df=spark.read.table #source
+
+- dp.create_auto_cdc_flow
+  - df=spark.readstream.table #source
+
 ```
 from pyspark import pipelines as dp
 
