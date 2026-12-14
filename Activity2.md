@@ -20,7 +20,7 @@
             - dimdate = materialised view 
             - factorders = MV , join using spark.read
 - Pipeline 
-- Make Changes to databricks.yml >  deploy again > Full Refresh 
+- Make Changes to databricks.yml (prod) > deploy to prod > Run
 
 ```
 spark.sql("CREATE CATALOG C")
