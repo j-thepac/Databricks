@@ -27,7 +27,7 @@ spark.sql("CREATE CATALOG C")
 spark.sql("Use Catalog C")
 spark.sql("create schema s")
 spark.sql("use schema s")
-spark.sql("CREATE VOLUME  c.s.v")
+spark.sql("CREATE VOLUME  v")
 v="""id,name,dept,sal,dt
 1,A,IT,900,2026-10-20 08:00:00
 2,B,IT,700,2026-10-20 09:00:00
