@@ -21,6 +21,11 @@
             - factorders = MV , join using spark.read
 - Pipeline 
 - Make Changes to databricks.yml (prod) > deploy to prod > Run
+```
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+```
 
 ```
 spark.sql("CREATE CATALOG C")
