@@ -73,23 +73,27 @@ r = int(dbutils.widgets.get("range"))
     - Files : pipeline.yml, databricks.yml and srccode.py
     - Git Repo > pull > Create and Checkout Feat Branch > Create Bundle (1 time operation) > push
   - Governance :
+      - c ,s ,t : Permission > Grant
       - clean Room : Shared spaced for collaboration with external vendors 
       - Data Sharing /Delta Sharing
-  - Schema Evolution ,OPTIMIZE , Z-Ordering ,Liquit clustering , VACUUM
+  - Schema Evolution
     - option("cloudFiles.schemaEvolutionMode", "addNewColumns") # "rescue"
     - spark.read.format("csv").option("inferSchema", True).load(path)
+  - Performance : 
     - OPTIMIZE c.s.t ZORDER BY (c1, c2); --Combines small files into larger files and Improves data locality
     - VACUUM catalog.schema.orders; -- Deletes obsolete data files
     - Liquid Clustering : Alternative to Partitioning and Z-Ordering)
-  - Monitoring
-    - AutoScaling Job Cluster for Workload changes
-    - High Concurrecny Clusters + Auto Termination for Optimize resources
-    - Databricsk SQL Dashboard pipeline performance 
+    - spark.write.paritionBy("country").save(path)
 ```
 CREATE TABLE T ( id BIGINT,nm STRING) USING DELTA CLUSTER BY (id);
 COPY INTO T FROM '/Volumes/c/s/v/emp/' FILEFORMAT = CSV FORMAT_OPTIONS ('header' = 'true');
 OPTIMIZE T;
 ```
+  - Monitoring
+    - AutoScaling Job Cluster for Workload changes
+    - High Concurrecny Clusters + Auto Termination for Optimize resources
+    - Databricsk SQL Dashboard pipeline performance 
+
 - Genie : Genie Code ,Genie Agent , Geneie One 
 - ML
   - Model Serving using API using ML flow
@@ -181,22 +185,39 @@ def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 1. RBAC
 2. User --> Group <---- Access
 3. Settings > Identity and Access > Add Users , groups 
-
 -------------
 - Lakeflow Connect  : Pipeline > Ingestion Pipeline (Fabric Copy Data)
 - metric Views (Semantic Model) :
-	- build factOrder
-	- To Format Data 
+	- After Gold 
+	- Standardised Formula ie., Revenue=SUM(SalesAmount) ,Profit=Revenue - Total Cost
 	- Catalog > Create > MetricView > Measure and Dim 
 	- Semantic Layer
 	- Atomic and Composed 
 	- Star and Snow Flake 
 	- Materialised View
 	- Activity: Use sample tpch 
-- Genie Onltology
-- lakebase
-- Credentail
-- shallow vs Deep Clone 
-- optimize , zoder , vaccum 
-- secrets
-- cost Calculation : join tables system.billing.usage and system.billing.list_prices by date and sku_name 
+- Genie Ontology :
+  	- Data Context for model
+  	- Need : Metric Views
+  	- Home > Discover :Domains (Tags) , Pages Eg: Geniew_Agent, Certifications
+  	- Ask Question to Genie One
+- Lakebase (OLTP)
+	- Fully Managed Postgres
+   	- Native integration with Unity Catalog
+   	- Eg: Backend DB , Used by AI agents to store inferences etc.,
+   	- Home > Top Apps > Create LakeBase and New Catalog > Type Lakebase
+   	- operations : Lakebase -> Catalog  and Lakebase <- Catalog 
+- Credential /Secrets
+	- Use Azure key Vault
+- Cluster :
+   	- Serverless : Default
+  	- Classic (runs in Cloud VM ) :
+		- All Purpose : Coding (Configurable and Multi user access) 
+	   	- JOb : Used in Jobs 
+	   	- Sql Warehouse : SQL (Multi user access)
+- shallow vs Deep Clone
+	- shallow ( Only Metadata) : create table T shallow clone S; 
+	- Deep (Metadata +Data)  : create table T Deep clone S;
+   	- used in Migrations 
+- cost Calculation : join tables system.billing.usage and system.billing.list_prices by date and sku_name
+- Skills 
