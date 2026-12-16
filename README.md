@@ -59,7 +59,7 @@ DROP CATALOG c CASCADE
           - go to Jobs and Pipeline > Create Job> Task > New task >Select notebook > Create
           - Add Trigger or run manually
           - Runs Tab to monitor run
-          - Schedule Types : Scheduled ,File arrival ,Table Update ,Continuous ,Model update ,Job Complete
+          - Schedule Types: Scheduled ,File arrival,Table Update,Continuous (run again after complete),Job Complete Upstream
           - Pipeline > edit yaml> path :  ../src/sample/sample1 (relative to databricks,yml in project)
         - ETL pipeline = SDP/LDP
 - Other Activities
