@@ -183,8 +183,8 @@ def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 3. Settings > Identity and Access > Add Users , groups 
 
 -------------
-Lakeflow Connect  : Pipeline > Ingestion Pipeline (Fabric Copy Data)
-metric Views (Semantic Model) :
+- Lakeflow Connect  : Pipeline > Ingestion Pipeline (Fabric Copy Data)
+- metric Views (Semantic Model) :
 	- build factOrder
 	- To Format Data 
 	- Catalog > Create > MetricView > Measure and Dim 
@@ -193,11 +193,10 @@ metric Views (Semantic Model) :
 	- Star and Snow Flake 
 	- Materialised View
 	- Activity: Use sample tpch 
-genie Onltology
-lakebase
-Credentail
-shallow vs Deep Clone 
-optimize , zoder , vaccum 
-secrets
-cost Calculation : join system.billing.usage and system.billing.list_prices
-	by date and sku_name 
+- Genie Onltology
+- lakebase
+- Credentail
+- shallow vs Deep Clone 
+- optimize , zoder , vaccum 
+- secrets
+- cost Calculation : join tables system.billing.usage and system.billing.list_prices by date and sku_name 
