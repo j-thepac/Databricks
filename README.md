@@ -88,6 +88,7 @@ OPTIMIZE T;
   - Model Serving using API using ML flow
   - Model Evaluation , Model TUne , Model Comparison
   - Govern , Monitor and Cost Analysis
+  - Use Managed Postgres DB to Store inferences 
 
 ## Contents 
 - Workspace : Code / Project
