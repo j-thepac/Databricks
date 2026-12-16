@@ -8,31 +8,59 @@
   - Important : Catalog , Schema , Table , Volume (Blob) , Connection , Secret
   - spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
   - Unit Metastore : Select Catalog > Settings > Metastore
+```
+Create catalog if not exists c; -- spark.sql("create catalog c")
+use catalog c ;
+Create schema if not exists s ; --spark.sql("create schema s")
+use schema s ;
+create volume if not exists v; --spark.sql("create volume v ")
+SHOW CATALOGS
+DROP CATALOG c CASCADE
+```
 - Databricks Coding : Connection , SDP/LDP , Jobs , Deployment , Governance
-    - Connection
-        - Data can reside in any Cloud Vendor
-        - Provides NO code Connectors
-        - External Connection : AWS S3 
+    - Connection (other tools ) and External Connection (S3)
     - SDP (Spark Declarative pipleine / LDP (lakehouse)
         - Declarative Framework using Decorator Patterns
-        - Pipeline in a normal folder and later moved to Git Folder using "Configure new root folder"
         - Pipeline created from Pipelines will auto appear in pipelines
-        - Notebook > Settings:
-          - open Notebook > Settings  
-          - Meta Data , Compute , env , pip , Config , Parameters , Tags
+        - Notebook > Settings > Meta Data , Compute , env , pip , Config , Parameters , Tags
           - Parameters Access ":name"
-    - Jobs (Orchestrate Pipeline)
-        - Types :
-          - JOb=  normal python script , ipynb , SQL
-          - ETL pipeline = SDP/LDP
-        - Scheduled and Trigger
-          - Option in job
-          - Types : Scheduled ,File arrival ,Table Update ,Continuous ,Model update ,Job Complete
-        - Activity :
+        - Read/Write Operations
+```
+      #Catalog Table
+      df=spark.read.table("c.s.t")
+      df=spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
+      df=spark.sql("DROP TABLE IF EXISTS c.s.t")
+      df_AUTOLOADER = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
+          .option("cloudFiles.inferColumnTypes", "true")
+          .option("cloudFiles.schemaEvolutionMode", "rescue") #failOnNewColumns,addNewColumns
+          .option("cloudFiles.schemaLocation", "Volumes/c/s/v")
+          .load(path))
+      
+      ( df_AUTOLOADER.writeStream.format("delta").option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
+          .start("s3://bucket/target"))
+```           
+```
+      #Volume
+      vol = "/Volumes/c/s/v/data/"
+      dbutile.fs.ls(vol) -- ls ,copy , create , 
+      df_vol=spark.read.format("csv").options(path=vol).load().display()
+```
+```
+      #External Location
+      s3 = "s3://bucket/src/" # Set External Location
+      df_s3= spark.read.format("csv").options(path=s3).load().display() 
+      dbutils.fs.cp(s3, vol, recurse=True)
+      dbutile.fs.ls("s3://bucketname/src") -- test
+```
+  - Jobs (Orchestrate Pipeline)
+      - Types x2 : 
+        - Job
+          - normal python script , ipynb , SQL
           - go to Jobs and Pipeline > Create Job> Task > New task >Select notebook > Create
-          - Add more notebooks in task
           - Add Trigger or run manually
           - Runs Tab to monitor run
+          - Schedule Types : Scheduled ,File arrival ,Table Update ,Continuous ,Model update ,Job Complete
+        - ETL pipeline = SDP/LDP
 - Other Activities
   - Deployment
     - Files : pipeline.yml, databricks.yml and srccode.py
@@ -46,54 +74,21 @@
     - OPTIMIZE c.s.t ZORDER BY (c1, c2); --Combines small files into larger files and Improves data locality
     - VACUUM catalog.schema.orders; -- Deletes obsolete data files
     - Liquid Clustering : Alternative to Partitioning and Z-Ordering)
+  - Monitoring
+    - AutoScaling Job Cluster for Workload changes
+    - High Concurrecny Clusters + Auto Termination for Optimize resources
+    - Databricsk SQL Dashboard pipeline performance 
 ```
 CREATE TABLE T ( id BIGINT,nm STRING) USING DELTA CLUSTER BY (id);
 COPY INTO T FROM '/Volumes/c/s/v/emp/' FILEFORMAT = CSV FORMAT_OPTIONS ('header' = 'true');
 OPTIMIZE T;
 ```
+- Genie : Genie Code ,Genie Agent , Geneie One 
 - ML
   - Model Serving using API using ML flow
   - Model Evaluation , Model TUne , Model Comparison
   - Govern , Monitor and Cost Analysis
 
-## Basic Code 
-```
-spark.sql("""create catalog c""")
-spark.sql("""create schema s""")
-spark.sql("""create volume v c.s.v""")
-%sql
-Create catalog if not exists c;
-use catalog c ;
-Create schema if not exists c.s ; 
-use c.s ; 
-create volume if not exists c.s.v;
-SHOW CATALOGS
-DROP CATALOG c CASCADE
-#--------- Volumes --------
-source = "s3://your-bucket/bronze/orders/"
-target = "/Volumes/workspace/default/bronze_raw/orders/"
-dbutils.fs.cp(source, target, recurse=True)
-dbutile.fs.ls("s3://bucketname/src") -- test
-dbutils.widgets.text("v","a")
-dbutils.widgets.get("v")
-#------------ Creata Data ----------
-spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
-spark.read.table("c.s.t")
-spark.sql("DROP TABLE IF EXISTS c.s.t")
-#------------- External Data -----------------------
-#Pre-Req: External Connection
-spark.sql("SELECT * FROM read_files('s3://bucket/src', format => 'csv', header => true)").display()
-spark.read.format("csv").options(path="s3://bucket/src",header=True,inferSchema=True).load().display()
-#----------Auto Loaders ------------
-df = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
-    .option("cloudFiles.inferColumnTypes", "true")
-    .option("cloudFiles.schemaEvolutionMode", "rescue") #failOnNewColumns,addNewColumns
-    .option("cloudFiles.schemaLocation", "s3://bucket/chkpt/schema")
-    .load("s3://bucket/src"))
-
-( df.writeStream.format("delta").option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
-    .start("s3://bucket/target"))
-```
 ## Contents 
 - Workspace : Code / Project
 - Catalog : Store Data
