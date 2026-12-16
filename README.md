@@ -60,6 +60,7 @@ DROP CATALOG c CASCADE
           - Add Trigger or run manually
           - Runs Tab to monitor run
           - Schedule Types : Scheduled ,File arrival ,Table Update ,Continuous ,Model update ,Job Complete
+          - Pipeline > edit yaml> path :  ../src/sample/sample1 (relative to databricks,yml in project)
         - ETL pipeline = SDP/LDP
 - Other Activities
   - Deployment
