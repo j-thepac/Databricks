@@ -61,6 +61,12 @@ DROP CATALOG c CASCADE
           - Runs Tab to monitor run
           - Schedule Types: Scheduled ,File arrival,Table Update,Continuous (run again after complete),Job Complete Upstream
           - Pipeline > edit yaml> path :  ../src/sample/sample1 (relative to databricks,yml in project)
+          - Pipeline > Add parameters > range : 10 
+```
+#notebook
+dbutils.widgets.text("range","5")
+r = int(dbutils.widgets.get("range"))
+```
         - ETL pipeline = SDP/LDP
 - Other Activities
   - Deployment
