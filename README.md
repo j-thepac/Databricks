@@ -119,7 +119,7 @@
    - Used for managed data ingestion from external sources.
 
 2. Job:
-   - Supports Python Script, Notebook, SQL and other task types.
+   - Add files created in Workspaces 
    - Go to Jobs and Pipelines > Create Job > Task > New Task > Select Notebook > Create.
    - Add Trigger or Run Manually.
    - Runs Tab to monitor execution.
