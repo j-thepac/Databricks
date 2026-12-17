@@ -1,6 +1,6 @@
 # Databricks
 - Databricks is a Managed Apache Spark Platform.
-- Delta Lake is the default table format for Databricks Lakehouse tables.
+- Delta Lake is the default table format .
 
 ## Parts:
 1. Workspace
@@ -9,14 +9,29 @@
 
 ### Workspace
 1. Coding: Notebook, Query, Python File, etc.
-2. Create Git Folder > Connect Git Repo > Bundle (Deployment).
-3. Create Notebooks:
+2. Create Notebooks:
    - Notebook > Settings > Metadata, Compute, Environment, pip, Config, Parameters, Tags.
+3. Create Git Folder > Connect Git Repo > Bundle (Deployment).
+   
+   ```python
+   
+   vol = "/Volumes/c/s/v/data/"
+   dbutils.fs.ls(vol)  # ls, cp, mkdirs, rm
+   df_vol = spark.read.format("csv").load(vol)
+
+   s3 = "s3://bucket/src/"  # Configure External Location
+   df_s3 = spark.read.format("csv").load(s3)
+
+   dbutils.fs.cp(s3, vol, recurse=True)
+   dbutils.fs.ls(s3)
+   ```
 
    ```python
-   # Catalog Table
+   # Notebook Parameters
+   dbutils.widgets.text("range", "5")
+   r = int(dbutils.widgets.get("range"))
+   spark.range(1,r).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
    df = spark.read.table("c.s.t")
-   spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
    spark.sql("DROP TABLE IF EXISTS c.s.t")
 
    # Auto Loader
@@ -36,33 +51,9 @@
        .toTable("c.s.target"))
    ```
 
-   ```python
-   # Volume
-   vol = "/Volumes/c/s/v/data/"
-   dbutils.fs.ls(vol)  # ls, cp, mkdirs, rm
 
-   df_vol = spark.read.format("csv").load(vol)
-   display(df_vol)
-   ```
 
-   ```python
-   # External Location
-   s3 = "s3://bucket/src/"  # Configure External Location
-
-   df_s3 = spark.read.format("csv").load(s3)
-   display(df_s3)
-
-   dbutils.fs.cp(s3, vol, recurse=True)
-   dbutils.fs.ls(s3)
-   ```
-
-   ```python
-   # Notebook Parameters
-   dbutils.widgets.text("range", "5")
-   r = int(dbutils.widgets.get("range"))
-   ```
-
-4. Schema Evolution
+5. Schema Evolution
    - `.option("cloudFiles.schemaEvolutionMode", "addNewColumns")`
    - `rescue` : Stores new columns in the rescued data column.
    - `addNewColumns` : Adds new columns to schema; stream restarts after schema update.
@@ -70,7 +61,7 @@
    - `none` : Ignores new columns.
    - `spark.read.format("csv").option("inferSchema", True).load(path)` : Batch schema inference.
 
-5. Performance:
+6. Performance:
    - `OPTIMIZE c.s.t ZORDER BY (c1, c2);` -- Combines small files into larger files and improves data locality.
    - `VACUUM catalog.schema.orders;` -- Deletes obsolete data files based on retention period.
    - Liquid Clustering : Alternative to traditional Partitioning and Z-Ordering.
@@ -87,16 +78,16 @@
 	   OPTIMIZE T;
    ```
 
-6. Deployment
+7. Deployment
    - Important Files : `databricks.yml`, pipeline resource YAML and `src/*.py`.
    - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
    - Asset Bundles are now called Declarative Automation Bundles.
 
-7. Cost Calculation:
+8. Cost Calculation:
    - Join tables `system.billing.usage` and `system.billing.list_prices` using `sku_name` and usage timestamp between `price_start_time` and `price_end_time`.
    - Cost = `usage_quantity * applicable_price`.
 
-8. Shallow vs Deep Clone Table:
+9. Shallow vs Deep Clone Table:
    - Shallow (Metadata + References to source data files):
      `CREATE TABLE T SHALLOW CLONE S;`
    - Deep (Metadata + Independent Data Files):
