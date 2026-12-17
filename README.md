@@ -9,13 +9,13 @@
   - spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
   - Unit Metastore : Select Catalog > Settings > Metastore
 ```
-Create catalog if not exists c; -- spark.sql("create catalog c")
-use catalog c ;
-Create schema if not exists s ; --spark.sql("create schema s")
-use schema s ;
-create volume if not exists v; --spark.sql("create volume v ")
-SHOW CATALOGS
-DROP CATALOG c CASCADE
+		Create catalog if not exists c; -- spark.sql("create catalog c")
+		use catalog c ;
+		Create schema if not exists s ; --spark.sql("create schema s")
+		use schema s ;
+		create volume if not exists v; --spark.sql("create volume v ")
+		SHOW CATALOGS
+		DROP CATALOG c CASCADE
 ```
 - Databricks Coding : Connection , SDP/LDP , Jobs , Deployment , Governance
     - Connection (other tools ) and External Connection (S3)
@@ -53,7 +53,9 @@ DROP CATALOG c CASCADE
       dbutile.fs.ls("s3://bucketname/src") -- test
 ```
   - Jobs (Orchestrate Pipeline)
-      - Types x2 : 
+      - Types x2 :
+        - Lakeflow Connect  : Pipeline > Ingestion Pipeline (Fabric Copy Data)
+        - ETL Pipeline
         - Job
           - normal python script , ipynb , SQL
           - go to Jobs and Pipeline > Create Job> Task > New task >Select notebook > Create
@@ -61,7 +63,8 @@ DROP CATALOG c CASCADE
           - Runs Tab to monitor run
           - Schedule Types: Scheduled ,File arrival,Table Update,Continuous (run again after complete),Job Complete Upstream
           - Pipeline > edit yaml> path :  ../src/sample/sample1 (relative to databricks,yml in project)
-          - Pipeline > Add parameters > range : 10 
+          - Pipeline > Add parameters > range : 10
+        
 ```
 #notebook
 dbutils.widgets.text("range","5")
@@ -94,7 +97,22 @@ OPTIMIZE T;
     - High Concurrecny Clusters + Auto Termination for Optimize resources
     - Databricsk SQL Dashboard pipeline performance 
 
-- Genie : Genie Code ,Genie Agent , Geneie One 
+- AI:
+	- Genie : Genie Code ,Genie Agent (Domain Specific ), Genie One (Over all)
+	- metric Views (Semantic Model) :
+		- After Gold 
+		- Standardised Formula ie., Revenue=SUM(SalesAmount) ,Profit=Revenue - Total Cost
+		- Catalog > Create > MetricView > Measure and Dim 
+		- Semantic Layer
+		- Atomic and Composed 
+		- Star and Snow Flake 
+		- Materialised View
+		- Activity: Use sample tpch 
+	- Genie Ontology :
+	  	- Data Context for model
+	  	- Need : Metric Views
+	  	- Home > Discover :Domains (Tags) , Pages Eg: Geniew_Agent, Certifications
+	  	- Ask Question to Genie One
 - ML
   - Model Serving using API using ML flow
   - Model Evaluation , Model TUne , Model Comparison
@@ -186,21 +204,7 @@ def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
 2. User --> Group <---- Access
 3. Settings > Identity and Access > Add Users , groups 
 -------------
-- Lakeflow Connect  : Pipeline > Ingestion Pipeline (Fabric Copy Data)
-- metric Views (Semantic Model) :
-	- After Gold 
-	- Standardised Formula ie., Revenue=SUM(SalesAmount) ,Profit=Revenue - Total Cost
-	- Catalog > Create > MetricView > Measure and Dim 
-	- Semantic Layer
-	- Atomic and Composed 
-	- Star and Snow Flake 
-	- Materialised View
-	- Activity: Use sample tpch 
-- Genie Ontology :
-  	- Data Context for model
-  	- Need : Metric Views
-  	- Home > Discover :Domains (Tags) , Pages Eg: Geniew_Agent, Certifications
-  	- Ask Question to Genie One
+
 - Lakebase (OLTP)
 	- Fully Managed Postgres
    	- Native integration with Unity Catalog
