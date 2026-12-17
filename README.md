@@ -135,8 +135,6 @@
 3. ETL Pipeline / SDP  (Spark Declarative Pipelines) / LDP (Lakeflow Declarative Pipelines)
    - Declarative Framework using Decorator Patterns.
    - Pipeline created from Pipelines will appear in Jobs and Pipelines.
-   - Settings > Pipeline > Triggered and Continuous (Kafka).
-   
    - `@dp.table`:
      - Creates a Streaming Table.
      - `spark.readStream.table("Fact")` # Incremental streaming read using checkpoint.
