@@ -68,6 +68,7 @@
 	   OPTIMIZE T;
    ```
    - `df.write.partitionBy("country").save(path)` -- Partition data while writing.
+   - Compute > SQL Warehouse > Monitoring : Monitor SQL
 7. Deployment
    - Important Files : `databricks.yml`, pipeline resource YAML and `src/*.py`.
    - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
@@ -270,10 +271,7 @@
    - New Catalog > Type Lakebase.
    - Operations : Lakebase → Catalog and Catalog → Lakebase through supported integration and synchronization features.
 
-3. Credentials / Secrets:
-   - Use Azure Key Vault-backed Secret Scope.
-   - Store API keys, passwords and connection credentials.
-   - Avoid hardcoding credentials in notebooks or source code.
+3. Credentials / Secrets:Use Azure Key Vault-backed Secret Scope.
 
 4. Compute / Clusters:
    - High Concurrency : Supports multiple users and concurrent workloads.
