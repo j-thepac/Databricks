@@ -1,6 +1,6 @@
 # Databricks
 - Databricks is a Managed Apache Spark Platform.
-- Delta Lake is the default table format for Databricks Lakehouse tables. Other formats are also supported.
+- Delta Lake is the default table format for Databricks Lakehouse tables.
 
 ## Parts:
 1. Workspace
