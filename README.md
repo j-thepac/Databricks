@@ -106,12 +106,12 @@
    - Connection : Connect to external applications using Connectors.
    - External Location : Governed access to cloud storage like S3.
 5. Governance:
-  - Open c, s, t > Permissions > Grant.
-  - Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
-  - Data Sharing / Delta Sharing.
-  - RBAC(Role based access) 
-  - User --> Group <---- Access.
-  - Settings > Identity and Access > Add Users, Groups.
+	- Open c, s, t > Permissions > Grant.
+	- Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
+	- Data Sharing / Delta Sharing.
+	- RBAC(Role based access) 
+	- User --> Group <---- Access.
+	- Settings > Identity and Access > Add Users, Groups.
 
 ### Jobs and Pipelines
 1. Ingestion Pieline (Lakeflow Connect):
