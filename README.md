@@ -73,7 +73,6 @@
    - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
 8. Cost Calculation:
    - Join tables `system.billing.usage` and `system.billing.list_prices` using `sku_name` and usage timestamp between `price_start_time` and `price_end_time`.
-   - Cost = `usage_quantity * applicable_price`.
 
 9. Shallow vs Deep Clone Table:
    - Shallow (Metadata + References to source data files):
