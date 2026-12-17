@@ -82,9 +82,9 @@
    - Used in Migrations, Testing and Development.
 
 ### Unity Catalog
-- Centralized data governance and management layer.
-- Tables stored in 3-level namespace: Catalog.Schema.Table.
-- **Metastore**:
+1. Centralized data governance and management layer.
+2. Tables stored in 3-level namespace: Catalog.Schema.Table.
+3. **Metastore**:
 	- Central governance layer that manages catalogs and is attached to workspaces.
 	- Catalog > Settings > Metastore.
 - Hosted on AWS, Azure or GCP depending on Databricks environment.
@@ -102,8 +102,10 @@
    SHOW CATALOGS;
    DROP CATALOG c CASCADE;
    ```
-
-- Governance:
+4. Connection:
+   - Connection : Connect to external applications using Connectors.
+   - External Location : Governed access to cloud storage like S3.
+5. Governance:
   - Open c, s, t > Permissions > Grant.
   - Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
   - Data Sharing / Delta Sharing.
@@ -130,11 +132,7 @@
    - Pipeline > Edit YAML > Path : `../src/sample/sample1` (relative to databricks.yml in project).
    - Pipeline > Add Parameters > `range: 10`.
 
-3. Connection:
-   - Connection : Connect to external applications using Connectors.
-   - External Location : Governed access to cloud storage like S3.
-
-4. ETL Pipeline / SDP / LDP
+3. ETL Pipeline / SDP / LDP
    - Declarative Framework using Decorator Patterns.
    - SDP = Spark Declarative Pipelines.
    - LDP = Lakeflow Declarative Pipelines.
