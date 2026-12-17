@@ -50,8 +50,6 @@
        .toTable("c.s.target"))
    ```
 
-
-
 5. Schema Evolution
    - `.option("cloudFiles.schemaEvolutionMode", "addNewColumns")`
    - `rescue` : Stores new columns in the rescued data column.
@@ -73,8 +71,6 @@
 7. Deployment
    - Important Files : `databricks.yml`, pipeline resource YAML and `src/*.py`.
    - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
-   - Asset Bundles are now called Declarative Automation Bundles.
-
 8. Cost Calculation:
    - Join tables `system.billing.usage` and `system.billing.list_prices` using `sku_name` and usage timestamp between `price_start_time` and `price_end_time`.
    - Cost = `usage_quantity * applicable_price`.
