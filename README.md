@@ -132,10 +132,8 @@
    - Pipeline > Edit YAML > Path : `../src/sample/sample1` (relative to databricks.yml in project).
    - Pipeline > Add Parameters > `range: 10`.
 
-3. ETL Pipeline / SDP / LDP
+3. ETL Pipeline / SDP  (Spark Declarative Pipelines) / LDP (Lakeflow Declarative Pipelines)
    - Declarative Framework using Decorator Patterns.
-   - SDP = Spark Declarative Pipelines.
-   - LDP = Lakeflow Declarative Pipelines.
    - Pipeline created from Pipelines will appear in Jobs and Pipelines.
    - Settings > Pipeline > Triggered and Continuous (Kafka).
    
