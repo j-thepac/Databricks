@@ -76,9 +76,9 @@
 
 9. Shallow vs Deep Clone Table:
    - Shallow (Metadata + References to source data files):
-     `CREATE TABLE T SHALLOW CLONE S;`
+     `CREATE TABLE T SHALLOW CLONE T2;`
    - Deep (Metadata + Independent Data Files):
-     `CREATE TABLE T DEEP CLONE S;`
+     `CREATE TABLE T DEEP CLONE T2;`
    - Used in Migrations, Testing and Development.
 
 ### Unity Catalog
