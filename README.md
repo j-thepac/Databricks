@@ -64,19 +64,12 @@
    - `OPTIMIZE c.s.t ZORDER BY (c1, c2);` -- Combines small files into larger files and improves data locality.
    - `VACUUM catalog.schema.orders;` -- Deletes obsolete data files based on retention period.
    - Liquid Clustering : Alternative to traditional Partitioning and Z-Ordering.
-   - `df.write.partitionBy("country").save(path)` -- Partition data while writing.
-
    ```sql
 	   CREATE TABLE T (id BIGINT, nm STRING) USING DELTA CLUSTER BY (id);
-	
-	   COPY INTO T
-	   FROM '/Volumes/c/s/v/emp/'
-	   FILEFORMAT = CSV
-	   FORMAT_OPTIONS ('header' = 'true');
-	
+	   COPY INTO T FROM '/Volumes/c/s/v/emp/' FILEFORMAT = CSV FORMAT_OPTIONS ('header' = 'true');
 	   OPTIMIZE T;
    ```
-
+   - `df.write.partitionBy("country").save(path)` -- Partition data while writing.
 7. Deployment
    - Important Files : `databricks.yml`, pipeline resource YAML and `src/*.py`.
    - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
