@@ -1,208 +1,331 @@
 # Databricks
-- Databricks is Managed spark Platform
-- Everything Stored as Delta Tables
+- Databricks is a Managed Apache Spark Platform.
+- Delta Lake is the default table format for Databricks Lakehouse tables. Other formats are also supported.
 
-## Parts :
-1. Workspace 
+## Parts:
+1. Workspace
 2. Unity Catalog
 3. Jobs and Pipelines
-   
+
 ### Workspace
-1. Coding  : Notebok , Query , python File etc., 
-2. Create Git Folder > Bundle (Deployment)
-3. Create Notebooks :
-  - Notebook > Settings > Meta Data , Compute , env , pip , Config , Parameters , Tags
-		```
-		#Catalog Table
-		df=spark.read.table("c.s.t")
-		df=spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
-		df=spark.sql("DROP TABLE IF EXISTS c.s.t")
-		df_AUTOLOADER = (spark.readStream.format("cloudFiles").option("cloudFiles.format", "csv")
-		  .option("cloudFiles.inferColumnTypes", "true")
-		  .option("cloudFiles.schemaEvolutionMode", "rescue") #failOnNewColumns,addNewColumns
-		  .option("cloudFiles.schemaLocation", "Volumes/c/s/v")
-		  .load(path))
-		
-		( df_AUTOLOADER.writeStream.format("delta").option("checkpointLocation","s3://bucket/chkpt").trigger(once=True)
-		  .start("s3://bucket/target"))
-		```           
-		```
-		#Volume
-		vol = "/Volumes/c/s/v/data/"
-		dbutile.fs.ls(vol) -- ls ,copy , create , 
-		df_vol=spark.read.format("csv").options(path=vol).load().display()
-		```
-		```
-		#External Location
-		s3 = "s3://bucket/src/" # Set External Location
-		df_s3= spark.read.format("csv").options(path=s3).load().display() 
-		dbutils.fs.cp(s3, vol, recurse=True)
-		dbutile.fs.ls("s3://bucketname/src") -- test
-		```      
-		```
-		#notebook
-		dbutils.widgets.text("range","5")
-		r = int(dbutils.widgets.get("range"))
+1. Coding: Notebook, Query, Python File, etc.
+2. Create Git Folder > Connect Git Repo > Bundle (Deployment).
+3. Create Notebooks:
+   - Notebook > Settings > Metadata, Compute, Environment, pip, Config, Parameters, Tags.
+
+   ```python
+   # Catalog Table
+   df = spark.read.table("c.s.t")
+   spark.range(1,5).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
+   spark.sql("DROP TABLE IF EXISTS c.s.t")
+
+   # Auto Loader
+   df_AUTOLOADER = (
+       spark.readStream.format("cloudFiles")
+       .option("cloudFiles.format", "csv")
+       .option("cloudFiles.inferColumnTypes", "true")
+       .option("cloudFiles.schemaEvolutionMode", "rescue")
+       .option("cloudFiles.schemaLocation", "/Volumes/c/s/v/schema")
+       .load(path)
+   )
+
+   (df_AUTOLOADER.writeStream
+       .format("delta")
+       .option("checkpointLocation", "s3://bucket/chkpt")
+       .trigger(availableNow=True)
+       .toTable("c.s.target"))
+   ```
+
+   ```python
+   # Volume
+   vol = "/Volumes/c/s/v/data/"
+   dbutils.fs.ls(vol)  # ls, cp, mkdirs, rm
+
+   df_vol = spark.read.format("csv").load(vol)
+   display(df_vol)
+   ```
+
+   ```python
+   # External Location
+   s3 = "s3://bucket/src/"  # Configure External Location
+
+   df_s3 = spark.read.format("csv").load(s3)
+   display(df_s3)
+
+   dbutils.fs.cp(s3, vol, recurse=True)
+   dbutils.fs.ls(s3)
+   ```
+
+   ```python
+   # Notebook Parameters
+   dbutils.widgets.text("range", "5")
+   r = int(dbutils.widgets.get("range"))
+   ```
+
 4. Schema Evolution
-    - option("cloudFiles.schemaEvolutionMode", "addNewColumns") # "rescue"
-    - spark.read.format("csv").option("inferSchema", True).load(path)
-5. Performance : 
-    - OPTIMIZE c.s.t ZORDER BY (c1, c2); --Combines small files into larger files and Improves data locality
-    - VACUUM catalog.schema.orders; -- Deletes obsolete data files
-    - Liquid Clustering : Alternative to Partitioning and Z-Ordering)
-    - spark.write.paritionBy("country").save(path)
-```
-			CREATE TABLE T ( id BIGINT,nm STRING) USING DELTA CLUSTER BY (id);
-			COPY INTO T FROM '/Volumes/c/s/v/emp/' FILEFORMAT = CSV FORMAT_OPTIONS ('header' = 'true');
-			OPTIMIZE T;
-```
+   - `.option("cloudFiles.schemaEvolutionMode", "addNewColumns")`
+   - `rescue` : Stores new columns in the rescued data column.
+   - `addNewColumns` : Adds new columns to schema; stream restarts after schema update.
+   - `failOnNewColumns` : Fails when new columns are detected.
+   - `none` : Ignores new columns.
+   - `spark.read.format("csv").option("inferSchema", True).load(path)` : Batch schema inference.
+
+5. Performance:
+   - `OPTIMIZE c.s.t ZORDER BY (c1, c2);` -- Combines small files into larger files and improves data locality.
+   - `VACUUM catalog.schema.orders;` -- Deletes obsolete data files based on retention period.
+   - Liquid Clustering : Alternative to traditional Partitioning and Z-Ordering.
+   - `df.write.partitionBy("country").save(path)` -- Partition data while writing.
+
+   ```sql
+	   CREATE TABLE T (id BIGINT, nm STRING) USING DELTA CLUSTER BY (id);
+	
+	   COPY INTO T
+	   FROM '/Volumes/c/s/v/emp/'
+	   FILEFORMAT = CSV
+	   FORMAT_OPTIONS ('header' = 'true');
+	
+	   OPTIMIZE T;
+   ```
+
 6. Deployment
-    - important Files : pipeline.yml, databricks.yml and srccode.py
-    - Git Repo > pull > Create and Checkout Feat Branch > Create Bundle (1 time operation) > push
-7.  cost Calculation : join tables system.billing.usage and system.billing.list_prices by date and sku_name
-8. shallow vs Deep Clone Table 
-	- shallow ( Only Metadata) : create table T shallow clone S; 
-	- Deep (Metadata +Data)  : create table T Deep clone S;
-   	- used in Migrations 
+   - Important Files : `databricks.yml`, pipeline resource YAML and `src/*.py`.
+   - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
+   - Asset Bundles are now called Declarative Automation Bundles.
+
+7. Cost Calculation:
+   - Join tables `system.billing.usage` and `system.billing.list_prices` using `sku_name` and usage timestamp between `price_start_time` and `price_end_time`.
+   - Cost = `usage_quantity * applicable_price`.
+
+8. Shallow vs Deep Clone Table:
+   - Shallow (Metadata + References to source data files):
+     `CREATE TABLE T SHALLOW CLONE S;`
+   - Deep (Metadata + Independent Data Files):
+     `CREATE TABLE T DEEP CLONE S;`
+   - Used in Migrations, Testing and Development.
+
 ### Unity Catalog
-- centralized data governance and management layer.
-- Delta Tables stored in 3 level : Catalog.Schema.Table
-- Hosted on AWS eg: Catalog > Settings  > Metastore
-- Important : Catalog , Schema , Table , Volume (Blob) , Connection , Secret
-- spark.read.format("csv").options(path="/Volumes/c/s/volume_name/").load()
-- Unit Metastore : Select Catalog > Settings > Metastore
-	```
-		Create catalog if not exists c; -- spark.sql("create catalog c")
-		use catalog c ;
-		Create schema if not exists s ; --spark.sql("create schema s")
-		use schema s ;
-		create volume if not exists v; --spark.sql("create volume v ")
-		SHOW CATALOGS
-		DROP CATALOG c CASCADE
-	```
-- Governance :
-	- Open c ,s ,t and Permission > Grant
-	- clean Room : Shared spaced for collaboration with external vendors 
-	- Data Sharing /Delta Sharing
-	- RBAC
-	- User --> Group <---- Access
-	- Settings > Identity and Access > Add Users , groups 
-### Jobs and Pipelines 
-1. Lakeflow Connect  : Pipeline > Ingestion Pipeline (Fabric Copy Data)
-2. Job
-  - normal python script , ipynb , SQL
-  - go to Jobs and Pipeline > Create Job> Task > New task >Select notebook > Create
-  - Add Trigger or run manually
-  - Runs Tab to monitor run
-  - Schedule Types: Scheduled ,File arrival,Table Update,Continuous (run again after complete),Job Complete Upstream
-  - Pipeline > edit yaml> path :  ../src/sample/sample1 (relative to databricks,yml in project)
-  - Pipeline > Add parameters > range : 10
-3. Connection (other tools ) and External Connection (S3)
+- Centralized data governance and management layer.
+- Tables stored in 3-level namespace: Catalog.Schema.Table.
+- **Metastore**:
+	- Central governance layer that manages catalogs and is attached to workspaces.
+	- Catalog > Settings > Metastore.
+- Hosted on AWS, Azure or GCP depending on Databricks environment.
+- Important : Catalog, Schema, Table, Volume (File Storage), External Location, Storage Credential, Connection, Secret.
+- `spark.read.format("csv").load("/Volumes/c/s/volume_name/")`
+   ```sql
+   CREATE CATALOG IF NOT EXISTS c;
+   USE CATALOG c;
+
+   CREATE SCHEMA IF NOT EXISTS s;
+   USE SCHEMA s;
+
+   CREATE VOLUME IF NOT EXISTS v;
+
+   SHOW CATALOGS;
+   DROP CATALOG c CASCADE;
+   ```
+
+- Governance:
+  - Open c, s, t > Permissions > Grant.
+  - Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
+  - Data Sharing / Delta Sharing.
+  - RBAC(Role based access) 
+  - User --> Group <---- Access.
+  - Settings > Identity and Access > Add Users, Groups.
+
+### Jobs and Pipelines
+1. Lakeflow Connect:
+   - Pipeline > Ingestion Pipeline (Similar to Fabric Copy Data).
+   - Used for managed data ingestion from external sources.
+
+2. Job:
+   - Supports Python Script, Notebook, SQL and other task types.
+   - Go to Jobs and Pipelines > Create Job > Task > New Task > Select Notebook > Create.
+   - Add Trigger or Run Manually.
+   - Runs Tab to monitor execution.
+   - Schedule Types:
+		- Scheduled
+		- File Arrival,
+		- Table Update
+		- Continuous : Starts another run after the previous run completes.
+		- Job Completion : Triggered by upstream job completion.
+   - Pipeline > Edit YAML > Path : `../src/sample/sample1` (relative to databricks.yml in project).
+   - Pipeline > Add Parameters > `range: 10`.
+
+3. Connection:
+   - Connection : Connect to external applications using Connectors.
+   - External Location : Governed access to cloud storage like S3.
+
 4. ETL Pipeline / SDP / LDP
-	- Declarative Framework using Decorator Patterns
-	- Pipeline created from Pipelines will auto appear in pipelines
-	- Settings > Pipline > Triggered and Continous (Kafka)
-		- @dp.table :
-		  - spark.readStream.table (Fact)  # only new rows since last update (checkpoint)
-		  - spark.read.table (Dim)         # Read whole table every updatw
-		  - Fact 
-		  - Append incoming records; it won't automatically reprocess all old orders.
-		- @dp.materialized_view :          
-		  - Recompute entire table when source data changes
-		  - spark.read.table
-		  - aggregations, statictables , joins, and business metrics.
-		  - DateDIm , Business logic     
-		- dp.create_auto_cdc_from_snapshot_flow : df=spark.read.table #source
-		- dp.create_auto_cdc_flow:  df=spark.readstream.table #source
-    
-	```
-				from pyspark import pipelines as dp
-				#Streaming (kafka , s3 filedump, streamtable ,  AutoLoader (cloudFiles) )
-				@dp.table(name="target" ,partion_col, cluster_by ,schema ,filter)
-				def trips_stream():
-				    #df = spark.readStream.format("kafka").options(kbs="host","subscribe", "s").load()
-				    #df= spark.readStream.format("cloudFiles")
-				    df= spark.readStream.table("samples.nyctaxi.trips")
-				    return df
-				
-				# Batch ,Sql ,cst ,
-				@dp.materialized_view(name="target",partioncol,cluster_by,schema,refresh,filter)
-				def trips_batch():
-				    # df=spark.read.format("json").load("path") 
-				    # df=spark.sql("SELECT * FROM c.s.t")   # create
-				    # return spark.range(1,100)
-				    df= spark.read.table("c.s.st") # "samples.nyctaxi.trips"
-				    return df
-				#--------------SCD  --------------
-				@dp.temporary_view()
-				def tmp_view(): return spark.table("c.s.t")
-				
-				dp.create_streaming_table("c.s.t")
-				dp.create_auto_cdc_flow(
-				    target="c.s.t",source="tmp_view"
-				    ,keys=["Country"],sequence_by=F.col("ts")
-				    ,except_column_list=["remove_cols"], track_history_except_column_list=["track_change"]
-				    ,stored_as_scd_type=2)
-				
-				# DATABASE 
-				dp.create_auto_cdc_from_snapshot_flow("c.s.t",src,keys,scd_type,history_cols,history_except_cols,once,name)
-				#---------------------Validation
-				    @dp.table(name="target")
-				    @dp.expect(description, constraint)
-				    @dp.expect_or_drop(description, constraint)
-				    @dp.expect_or_fail(description, constraint)
-				    @dp.expect_all({description: constraint, ...})
-				    @dp.expect_all_or_drop({description: constraint, ...})
-				    @dp.expect_all_or_fail({description: constraint, ...})
-				    def fn():
-				        return df 
-				#---------------------Sink ( Custom Target) = Delta , Kafka
-				@dp.table(name="target")
-				def f():return spark.range(5)
-				
-				#dp.create_sink("dest", format="kafka",options={"kafka.bs":"host","topic": "t"})
-				dp.create_sink( "dest",format = "delta", options = { "tableName": "cst" })
-				@dp.append_flow("dest")
-				def sensordata_to_eventhub():return spark.readStream.table("c.s.t")
-	```
------------------------------------------------------------------------------------
+   - Declarative Framework using Decorator Patterns.
+   - SDP = Spark Declarative Pipelines.
+   - LDP = Lakeflow Declarative Pipelines.
+   - Pipeline created from Pipelines will appear in Jobs and Pipelines.
+   - Settings > Pipeline > Triggered and Continuous (Kafka).
+   
+   - `@dp.table`:
+     - Creates a Streaming Table.
+     - `spark.readStream.table("Fact")` # Incremental streaming read using checkpoint.
+     - `spark.read.table("Dim")` # Batch read of dimension table.
+     - Fact : Append incoming records; it won't automatically reprocess all old orders during normal incremental updates.
+     - Full Refresh can reprocess historical data.
+
+   - `@dp.materialized_view`:
+     - Creates a Materialized View.
+     - Uses `spark.read.table`.
+     - Supports aggregations, static tables, joins and business metrics.
+     - Databricks manages refresh and can use incremental refresh where supported.
+     - DateDim, Business Logic.
+
+   - `dp.create_auto_cdc_from_snapshot_flow` : Processes source snapshots to identify inserts, updates and deletes.
+   - `dp.create_auto_cdc_flow` : Processes CDC records from a streaming source.
+
+   ```python
+   from pyspark import pipelines as dp
+   from pyspark.sql import functions as F
+
+   # Streaming (Kafka, S3 file dump, Streaming Table, Auto Loader)
+   @dp.table(name="target")
+   def trips_stream():
+       # df = spark.readStream.format("kafka").options(...).load()
+       # df = spark.readStream.format("cloudFiles").options(...).load(path)
+       df = spark.readStream.table("samples.nyctaxi.trips")
+       return df
+
+   # Batch, SQL, Static Tables
+   @dp.materialized_view(name="target")
+   def trips_batch():
+       # df = spark.read.format("json").load("path")
+       # df = spark.sql("SELECT * FROM c.s.t")
+       df = spark.read.table("c.s.st")
+       return df
+
+   #-------------- SCD --------------
+
+   @dp.temporary_view()
+   def tmp_view():
+       return spark.readStream.table("c.s.source")
+
+   dp.create_streaming_table("c.s.target")
+
+   dp.create_auto_cdc_flow(
+       target="c.s.target",
+       source="tmp_view",
+       keys=["Country"],
+       sequence_by=F.col("ts"),
+       except_column_list=["remove_cols"],
+       track_history_except_column_list=["track_change"],
+       stored_as_scd_type=2
+   )
+
+   # Snapshot-based CDC
+   dp.create_auto_cdc_from_snapshot_flow(
+       target="c.s.target",
+       source="snapshot_source",
+       keys=["Country"],
+       stored_as_scd_type=2
+   )
+
+   #--------------------- Validation
+
+   @dp.table(name="validated")
+   @dp.expect("valid_id", "id IS NOT NULL")
+   @dp.expect_or_drop("valid_amount", "amount > 0")
+   @dp.expect_or_fail("valid_country", "country IS NOT NULL")
+   def validate_data():
+       return spark.readStream.table("c.s.source")
+
+   # Multiple Expectations
+   @dp.table(name="validated_all")
+   @dp.expect_all({"valid_id": "id IS NOT NULL"})
+   @dp.expect_all_or_drop({"valid_amount": "amount > 0"})
+   @dp.expect_all_or_fail({"valid_country": "country IS NOT NULL"})
+   def validate_all():
+       return spark.readStream.table("c.s.source")
+
+   #--------------------- Sink (Custom Target) = Delta, Kafka
+
+   dp.create_sink(
+       "dest",
+       format="delta",
+       options={"tableName": "c.s.target"}
+   )
+
+   @dp.append_flow(target="dest")
+   def sensordata_to_eventhub():
+       return spark.readStream.table("c.s.source")
+   ```
+
+   - `@dp.table` : Streaming Table.
+   - `@dp.materialized_view` : Materialized View.
+   - `@dp.temporary_view` : Temporary Pipeline View.
+   - `create_auto_cdc_flow` : CDC with SCD Type 1 or Type 2.
+   - `expect` : Invalid records are retained.
+   - `expect_or_drop` : Invalid records are dropped.
+   - `expect_or_fail` : Pipeline update fails if records violate the rule.
+
+---
+
 ## Other Activities
 
 1. AI:
-	- Genie : Genie Code ,Genie Agent (Domain Specific ), Genie One (Over all)
-	- metric Views (Semantic Model) :
-		- After Gold 
-		- Standardised Formula ie., Revenue=SUM(SalesAmount) ,Profit=Revenue - Total Cost
-		- Catalog > Create > MetricView > Measure and Dim 
-		- Semantic Layer
-		- Atomic and Composed 
-		- Star and Snow Flake 
-		- Materialised View
-		- Activity: Use sample tpch 
-	- Genie Ontology :
-		- Data Context for model
-		- Need : Metric Views
-		- Home > Discover :Domains (Tags) , Pages Eg: Geniew_Agent, Certifications
-		- Ask Question to Genie One
+   - Genie:
+     - Genie Code : AI-assisted coding and development.
+     - Genie Agent : Domain-specific conversational analytics.
+     - Genie : Ask questions using natural language and get answers from business data.
+   - Metric Views (Semantic Model):
+     - After Gold Layer.
+     - Standardised Formula i.e., Revenue = SUM(SalesAmount), Profit = Revenue - Total Cost.
+     - Catalog > Create > Metric View > Measures and Dimensions.
+     - Semantic Layer.
+     - Atomic and Composed Metrics.
+     - Star and Snowflake.
+     - Reusable business definitions and KPIs.
+     - Not the same as Materialized View.
+     - Activity: Use sample TPCH.
+   - Genie Ontology:
+     - Business Context for AI models.
+     - Need : Metric Views and Business Definitions.
+     - Home > Discover : Domains, Tags, Pages.
+     - Ask Questions to Genie.
 
-2. Lakebase (PostGres)
-   	- OLTP
-	- Fully Managed Postgres
-   	- Native integration with Unity Catalog
-   	- Eg: Backend DB , Used by AI agents to store inferences etc.,
-   	- Home > Top Apps > Create LakeBase and New Catalog > Type Lakebase
-   	- operations : Lakebase -> Catalog  and Lakebase <- Catalog 
-3. Credential /Secrets : Use Azure key Vault
-4. Cluster :
-	- High Concurrecny Clusters + Auto Termination for Optimize resources
-	- Databricks SQL Dashboard pipeline performance 
-   	- Serverless : Default (AutoScaling Job Cluster for Workload changes)
-  	- Classic (runs in Cloud VM ) :
-		- All Purpose : Coding (Configurable and Multi user access) 
-	   	- JOb : Used in Jobs 
-	   	- Sql Warehouse : SQL (Multi user access)
+2. Lakebase (PostgreSQL):
+   - OLTP.
+   - Fully Managed PostgreSQL.
+   - Native integration with Unity Catalog.
+   - Eg: Backend DB, used by AI Agents to store application data, session data and inferences.
+   - Home > Top Apps > Create Lakebase.
+   - New Catalog > Type Lakebase.
+   - Operations : Lakebase → Catalog and Catalog → Lakebase through supported integration and synchronization features.
 
-5.
-6. Skills 
+3. Credentials / Secrets:
+   - Use Azure Key Vault-backed Secret Scope.
+   - Store API keys, passwords and connection credentials.
+   - Avoid hardcoding credentials in notebooks or source code.
 
+4. Compute / Clusters:
+   - High Concurrency : Supports multiple users and concurrent workloads.
+   - Auto Termination : Optimizes resources.
+   - Databricks SQL Dashboard : Monitor query and dashboard performance.
+   - Serverless : Fully managed compute with automatic scaling for supported workloads.
+   - Classic (runs on Cloud VM):
+     - All Purpose : Coding (Configurable and Multi-user access).
+     - Job Compute : Used in Jobs.
+     - SQL Warehouse : SQL Queries, Dashboards and Multi-user access.
 
+5. Data Engineering:
+   - Medallion Architecture : Bronze, Silver, Gold.
+   - Auto Loader : Incremental file ingestion.
+   - Lakeflow Declarative Pipelines : Declarative ETL framework.
+   - CDC : SCD Type 1 and SCD Type 2.
+   - Structured Streaming : Real-time and Micro-batch processing.
+   - Unity Catalog : Governance and Access Control.
+
+6. Skills:
+   - Python, PySpark, Spark SQL.
+   - Delta Lake, Unity Catalog.
+   - Lakeflow Connect, Lakeflow Declarative Pipelines.
+   - Databricks Asset Bundles.
+   - Kafka, Auto Loader, Structured Streaming.
+   - SCD Type 1 and Type 2.
+   - Databricks SQL, Metric Views and Genie.
