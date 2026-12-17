@@ -114,7 +114,7 @@
   - Settings > Identity and Access > Add Users, Groups.
 
 ### Jobs and Pipelines
-1. Lakeflow Connect:
+1. Ingestion Pieline (Lakeflow Connect):
    - Pipeline > Ingestion Pipeline (Similar to Fabric Copy Data).
    - Used for managed data ingestion from external sources.
 
