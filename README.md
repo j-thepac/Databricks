@@ -283,19 +283,3 @@
      - Job Compute : Used in Jobs.
      - SQL Warehouse : SQL Queries, Dashboards and Multi-user access.
 
-5. Data Engineering:
-   - Medallion Architecture : Bronze, Silver, Gold.
-   - Auto Loader : Incremental file ingestion.
-   - Lakeflow Declarative Pipelines : Declarative ETL framework.
-   - CDC : SCD Type 1 and SCD Type 2.
-   - Structured Streaming : Real-time and Micro-batch processing.
-   - Unity Catalog : Governance and Access Control.
-
-6. Skills:
-   - Python, PySpark, Spark SQL.
-   - Delta Lake, Unity Catalog.
-   - Lakeflow Connect, Lakeflow Declarative Pipelines.
-   - Databricks Asset Bundles.
-   - Kafka, Auto Loader, Structured Streaming.
-   - SCD Type 1 and Type 2.
-   - Databricks SQL, Metric Views and Genie.
