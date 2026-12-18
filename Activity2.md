@@ -21,7 +21,7 @@
             - factorders = MV , join using spark.read
 - Pipeline 
 - Make Changes to databricks.yml (prod) > deploy to prod > Run
-- Databricks Agents and Databricks one to quer data 
+- Databricks Agents and Genie one to query data 
 ```
       configuration:
         catalog: ${var.catalog}
