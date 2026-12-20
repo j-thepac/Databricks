@@ -241,28 +241,36 @@
 
 ## Other Activities
 
-1. AI:
+1. Metric Views (Semantic Model):
+	 - Fact Table > Create > Metric View >
+	 	- Select Metric View > Edit
+		- Select Ui to yml
+			- source (fact)  , dim , measure
+			- operation: Star Schema (de normalise) , formatting, constant , filter , case , group by ,  join , 
+			- select * no supported
+			- 
+	 - Create Measures (Simialr to PBI)
+	 - Measures : Accepted Formula in the organisation for calculation
+	 - Catalog > Create > Metric View > Measures and Dimensions.
+	 - Semantic Layer.
+	 - Atomic and Composed Metrics.
+	 - Star and Snowflake.
+	 - Reusable business definitions and KPIs.
+	 - Not the same as Materialized View.
+	 - Activity: Use sample TPCH.
+
+2. AI:
    - Genie:
      - Genie Code : AI-assisted coding and development.
      - Genie Agent : Domain-specific conversational analytics.
      - Genie : Ask questions using natural language and get answers from business data.
-   - Metric Views (Semantic Model):
-     - After Gold Layer.
-     - Standardised Formula i.e., Revenue = SUM(SalesAmount), Profit = Revenue - Total Cost.
-     - Catalog > Create > Metric View > Measures and Dimensions.
-     - Semantic Layer.
-     - Atomic and Composed Metrics.
-     - Star and Snowflake.
-     - Reusable business definitions and KPIs.
-     - Not the same as Materialized View.
-     - Activity: Use sample TPCH.
    - Genie Ontology:
      - Business Context for AI models.
      - Need : Metric Views and Business Definitions.
      - Home > Discover : Domains, Tags, Pages.
      - Ask Questions to Genie.
 
-2. Lakebase (PostgreSQL):
+3. Lakebase (PostgreSQL):
    - OLTP.
    - Fully Managed PostgreSQL.
    - Native integration with Unity Catalog.
@@ -271,9 +279,9 @@
    - New Catalog > Type Lakebase.
    - Operations : Lakebase → Catalog and Catalog → Lakebase through supported integration and synchronization features.
 
-3. Credentials / Secrets:Use Azure Key Vault-backed Secret Scope.
+4. Credentials / Secrets:Use Azure Key Vault-backed Secret Scope.
 
-4. Compute / Clusters:
+5. Compute / Clusters:
    - High Concurrency : Supports multiple users and concurrent workloads.
    - Auto Termination : Optimizes resources.
    - Databricks SQL Dashboard : Monitor query and dashboard performance.
