@@ -21,6 +21,11 @@
             - factorders = MV , join using spark.read
 - Pipeline 
 - Deployemnt : Make Changes to databricks.yml (prod) > deploy to prod > Run
+```
+      configuration:
+        catalog: ${var.catalog}
+        schema: ${var.schema}
+```
 - Prod : Metric view to Denormalise data
 ```metrice_view
 version: 1.1
@@ -47,15 +52,9 @@ measures:
       to count all
     display_name: Count
 ```
-```
-```
 - Databricks Agents and Genie one to query data
-- 
-```
-      configuration:
-        catalog: ${var.catalog}
-        schema: ${var.schema}
-```
+
+
 
 ```
 spark.sql("CREATE CATALOG C")
