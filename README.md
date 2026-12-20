@@ -242,22 +242,12 @@
 ## Other Activities
 
 1. Metric Views (Semantic Model):
-	 - Fact Table > Create > Metric View >
-	 	- Select Metric View > Edit
-		- Select Ui to yml
-			- source (fact)  , dim , measure
-			- operation: Star Schema (de normalise) , formatting, constant , filter , case , group by ,  join , 
-			- select * no supported
-			- 
-	 - Create Measures (Simialr to PBI)
-	 - Measures : Accepted Formula in the organisation for calculation
-	 - Catalog > Create > Metric View > Measures and Dimensions.
-	 - Semantic Layer.
-	 - Atomic and Composed Metrics.
-	 - Star and Snowflake.
-	 - Reusable business definitions and KPIs.
-	 - Not the same as Materialized View.
-	 - Activity: Use sample TPCH.
+	- Fact Table > Create > Metric View > new> Select Ui to yml
+		- YML : source (fact)  , dim , measure
+		- operation: Denormalise using join 
+	- Create Measures (similar to PBI) : Measures Can have formatting, constant , Case  
+	- Metric View Directly shared to PBI without exposing underlying tables 
+	- select * no supported
 
 2. AI:
    - Genie:
