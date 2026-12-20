@@ -20,8 +20,26 @@
             - dimdate = materialised view 
             - factorders = MV , join using spark.read
 - Pipeline 
-- Make Changes to databricks.yml (prod) > deploy to prod > Run
-- Databricks Agents and Genie one to query data 
+- Deployemnt : Make Changes to databricks.yml (prod) > deploy to prod > Run
+- Prod : Metric view to Denormalise data
+```metrice_view
+joins:
+  - name: dimemp
+    source: |
+      SELECT id, name, dt, ingesttime, skeyemp FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY skeyemp ORDER BY __START_AT DESC) AS rn FROM c_prod.s.dimemp) WHERE rn = 1
+    'on': source.skeyemp = dimemp.skeyemp
+  - name: dimdate
+    source: c_prod.s.dimdate
+    'on': source.skeydate = dimdate.skeydate
+dimensions:
+  - expr: source.*
+  - expr: dimemp.name
+  - expr: dimdate.dt
+```
+```
+```
+- Databricks Agents and Genie one to query data
+- 
 ```
       configuration:
         catalog: ${var.catalog}
