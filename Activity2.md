@@ -27,6 +27,8 @@
         schema: ${var.schema}
 ```
 - Prod : Metric view to Denormalise data
+  - ```SELECT MEASURE(`count`), `name` FROM fact_metric_view GROUP BY ALL; ```
+  - ```SELECT MEASURE(`count`), `dt` FROM fact_metric_view GROUP BY ALL;```
 ```metrice_view
 version: 1.1
 source: c_prod.s.fact
