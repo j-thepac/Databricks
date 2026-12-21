@@ -23,16 +23,22 @@
 	
 	dbutils.fs.cp(s3, vol, recurse=True)
 	dbutils.fs.ls(s3)
+
    ```
 
    ```python
-   # Notebook Parameters
-   dbutils.widgets.text("range", "5")
-   r = int(dbutils.widgets.get("range"))
-   spark.range(1,r).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
-   df = spark.read.table("c.s.t")
-   spark.sql("DROP TABLE IF EXISTS c.s.t")
-
+	dbutils.widgets.text("range", "5")
+	r=int(dbutils.widgets.get("range"))
+	spark.range(1,r).write.format("delta").mode("overwrite").saveAsTable("c.s.t")
+	df = spark.read.format("delta").option("versionAsOf", 1).table("c.s.t")
+	
+	from delta.tables import DeltaTable
+	ddf=DeltaTable.forName(spark, "c.s.t")
+	ddf.history()
+	
+	spark.sql("DESCRIBE c.s.t").show()
+	spark.sql("DROP TABLE IF EXISTS c.s.t")
+	
    # Auto Loader
    df_AUTOLOADER = (
        spark.readStream.format("cloudFiles")
