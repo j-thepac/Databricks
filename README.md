@@ -14,16 +14,11 @@
 3. Create Git Folder > Connect Git Repo > Bundle (Deployment).
    
    ```python
-	vol = "/Volumes/c/s/v/data/"
-	dbutils.fs.ls(vol)  # ls, cp, mkdirs, rm
-	df_vol = spark.read.format("csv").options(path=vol).load()
-	
-	s3 = "s3://bucket/src/"  # Configure External Location
-	df_s3 = spark.read.format("csv").options(path=s3).load()
-	
-	dbutils.fs.cp(s3, vol, recurse=True)
-	dbutils.fs.ls(s3)
-
+	p = "/Volumes/c/s/v/data/"
+	p = "s3://bucket/src/"  # Configure External Location
+	dbutils.fs.ls(p)  # ls, cp, mkdirs, rm
+	dbutils.fs.cp(p1, p2, recurse=True)
+	df = spark.read.format("csv").options(path=p).load()
    ```
 
    ```python
