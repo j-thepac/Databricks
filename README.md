@@ -107,7 +107,6 @@
 4. Connection:
    - Connection : Connect to external applications using Connectors.
    - External Location : Governed access to cloud storage like S3.
-
 5. Governance:
 	1. DO not bring PII Data Columns
 	2. TAG Tables / Columns  :
@@ -121,11 +120,12 @@
 		- Create Views without PII
 		- Replace PII with generic Data
 	5. Encryption (keys to encrypt and decrypt eg: rsa )
-		```CREATE FUNCTION f(encryp STRING) RETURNS STRING
+		```
+		CREATE FUNCTION f(encryp STRING) RETURNS STRING
 		RETURN CAST(aes_decrypt(unbase64(encrypted_value), 'key') AS STRING);
 		SELECT  c.s.f(full_name) AS full_name FROM c.s.t
-	```
-	6. Control:  Goto Catalog > Schema > Table
+		```
+	6. User Control:  Goto Catalog > Schema > Table
 		- Overview
 		- sample
 		- **Permissions** : Select , Alter , All , Manage
