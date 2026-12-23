@@ -109,21 +109,21 @@
    - External Location : Governed access to cloud storage like S3.
 
 6. Governance:
-	a. DO not bring PII Data Columns
-	b. Add PII tags to Relavent Tables / Columns  :
-		- Table > Overview > Tag
-		- Column Level:  ```ALTER TABLE T ALTER COLUMN c SET TAG( 'pii'=true)```
-		- **Auto** : Table > Details > Advanced > Data Classification
-   	c. Pseudonymization:
-		- Hashing  : ```df= df.withColumn ("c", F.hash('name')).drop("name") # Ref Integrity```
-		- Tokensization : ``` newDf = df.withColumn( "email" , F.uuid('c'))  # New Access Controlled Lookup table  ```
-	d. Anonyymization :
-		- Create Views without PII
-		- Replace PII with generic Data
-	e. Encryption (keys to encrypt and decrypt eg: rsa )
-		```CREATE FUNCTION f(encryp STRING) RETURNS STRING
-		RETURN CAST(aes_decrypt(unbase64(encrypted_value), 'key') AS STRING);
-		SELECT  c.s.f(full_name) AS full_name FROM c.s.t
+		a. DO not bring PII Data Columns
+		b. Add PII tags to Relavent Tables / Columns  :
+			- Table > Overview > Tag
+			- Column Level:  ```ALTER TABLE T ALTER COLUMN c SET TAG( 'pii'=true)```
+			- **Auto** : Table > Details > Advanced > Data Classification
+	   	c. Pseudonymization:
+			- Hashing  : ```df= df.withColumn ("c", F.hash('name')).drop("name") # Ref Integrity```
+			- Tokensization : ``` newDf = df.withColumn( "email" , F.uuid('c'))  # New Access Controlled Lookup table  ```
+		d. Anonyymization :
+			- Create Views without PII
+			- Replace PII with generic Data
+		e. Encryption (keys to encrypt and decrypt eg: rsa )
+			```CREATE FUNCTION f(encryp STRING) RETURNS STRING
+			RETURN CAST(aes_decrypt(unbase64(encrypted_value), 'key') AS STRING);
+			SELECT  c.s.f(full_name) AS full_name FROM c.s.t
 		```
 	f. Control:  Goto Catalog > Schema > Table
 		- Overview
