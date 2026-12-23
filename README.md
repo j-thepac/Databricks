@@ -108,24 +108,24 @@
    - Connection : Connect to external applications using Connectors.
    - External Location : Governed access to cloud storage like S3.
 
-6. Governance:
-		a. DO not bring PII Data Columns
-		b. Add PII tags to Relavent Tables / Columns  :
-			- Table > Overview > Tag
-			- Column Level:  ```ALTER TABLE T ALTER COLUMN c SET TAG( 'pii'=true)```
-			- **Auto** : Table > Details > Advanced > Data Classification
-	   	c. Pseudonymization:
-			- Hashing  : ```df= df.withColumn ("c", F.hash('name')).drop("name") # Ref Integrity```
-			- Tokensization : ``` newDf = df.withColumn( "email" , F.uuid('c'))  # New Access Controlled Lookup table  ```
-		d. Anonyymization :
-			- Create Views without PII
-			- Replace PII with generic Data
-		e. Encryption (keys to encrypt and decrypt eg: rsa )
-			```CREATE FUNCTION f(encryp STRING) RETURNS STRING
-			RETURN CAST(aes_decrypt(unbase64(encrypted_value), 'key') AS STRING);
-			SELECT  c.s.f(full_name) AS full_name FROM c.s.t
-		```
-	f. Control:  Goto Catalog > Schema > Table
+5. Governance:
+	1. DO not bring PII Data Columns
+	2. Add PII tags to Relavent Tables / Columns  :
+		- Table > Overview > Tag
+		- Column Level:  ```ALTER TABLE T ALTER COLUMN c SET TAG( 'pii'=true)```
+		- **Auto** : Table > Details > Advanced > Data Classification
+	3. Pseudonymization:
+		- Hashing  : ```df= df.withColumn ("c", F.hash('name')).drop("name") # Ref Integrity```
+		- Tokensization : ``` newDf = df.withColumn( "email" , F.uuid('c'))  # New Access Controlled Lookup table  ```
+	4. Anonyymization :
+		- Create Views without PII
+		- Replace PII with generic Data
+	5. Encryption (keys to encrypt and decrypt eg: rsa )
+		```CREATE FUNCTION f(encryp STRING) RETURNS STRING
+		RETURN CAST(aes_decrypt(unbase64(encrypted_value), 'key') AS STRING);
+		SELECT  c.s.f(full_name) AS full_name FROM c.s.t
+	```
+	6. Control:  Goto Catalog > Schema > Table
 		- Overview
 		- sample
 		- **Permissions** : Select , Alter , All , Manage
@@ -133,11 +133,11 @@
 		- **Lineage** :  source visual rep
 		- **Quality**
 
-	- Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
-	- Data Sharing / Delta Sharing.
-	- RBAC(Role based access) : User --> Group <---- Access.
-	- Settings > Identity and Access > Add Users, Groups.
-	- system.access.audit , systme.billing , system.compute , system.query , 
+6. Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
+7. Data Sharing / Delta Sharing.
+8. RBAC(Role based access) : User --> Group <---- Access.
+9. Settings > Identity and Access > Add Users, Groups.
+10. system.access.audit , systme.billing , system.compute , system.query , 
 
 ```
    GRANT USE CATALOG ON CATALOG company TO analysts;
