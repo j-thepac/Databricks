@@ -1,7 +1,7 @@
 # Databricks
 - Databricks is a Managed Apache Spark Platform.
 - Delta Lake is the default table format .
-
+- 1 Catalog  , 1 Workspace and 1 MetaStore
 ## Parts:
 1. Workspace
 2. Unity Catalog
