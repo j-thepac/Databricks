@@ -75,7 +75,6 @@
    - Git Repo > Pull > Create and Checkout Feature Branch > Create Bundle (1 time operation) > Validate > Deploy > Run > Push.
 8. Cost Calculation:
    - Join tables `system.billing.usage` and `system.billing.list_prices` using `sku_name` and usage timestamp between `price_start_time` and `price_end_time`.
-
 9. Shallow vs Deep Clone Table:
    - Shallow (Metadata + References to source data files):
      `CREATE TABLE T SHALLOW CLONE T2;`
@@ -134,10 +133,13 @@
 		- **Quality**
 
 6. Clean Room : Shared environment for collaboration with external vendors without exposing underlying data.
-7. Data Sharing / Delta Sharing.
-8. RBAC(Role based access) : User --> Group <---- Access.
-9. Settings > Identity and Access > Add Users, Groups.
-10. system.access.audit , systme.billing , system.compute , system.query , 
+7. Open in Dashboards /  Sharing:
+	- C.S.T > Share , Open In Dashboard
+  	- Can be shared outside of Databricks
+	- Power BI report
+9. RBAC(Role based access) : User --> Group <---- Access.
+10. Settings > Identity and Access > Add Users, Groups.
+11. system.access.audit , systme.billing , system.compute , system.query , 
 
 ```
    GRANT USE CATALOG ON CATALOG company TO analysts;
