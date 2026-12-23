@@ -104,7 +104,7 @@
    SHOW CATALOGS;
    DROP CATALOG c CASCADE;
    ```
-4. Connection:
+4. Connection (Lakehouse Federation) :
    - Connection : Connect to external applications using Connectors.
    - External Location : Governed access to cloud storage like S3.
 5. Governance:
