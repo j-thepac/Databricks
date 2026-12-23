@@ -114,7 +114,19 @@
 	- RBAC(Role based access) 
 	- User --> Group <---- Access.
 	- Settings > Identity and Access > Add Users, Groups.
-
+	-  system.access.audit , systme.billing , system.compute , system.query , 
+6. Catalog > Schema > Table :
+   - Overview
+   - sample
+   - Permissions : Select , Alter , All , Manage
+   - Policies : Row Level Access , Column Level to User or Group  and also set Guard Rail(AI) 
+   - Lineage : All sources visual rep
+   - Quality
+```
+   GRANT USE CATALOG ON CATALOG company TO analysts;
+   GRANT USE SCHEMA ON SCHEMA company.sales TO analysts;
+   GRANT SELECT ON TABLE company.sales.customers TO analysts;
+```
 ### Jobs and Pipelines
 1. Ingestion Pieline (Lakeflow Connect):
    - Pipeline > Ingestion Pipeline (Similar to Fabric Copy Data).
