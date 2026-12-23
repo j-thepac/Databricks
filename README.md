@@ -110,8 +110,8 @@
 
 5. Governance:
 	1. DO not bring PII Data Columns
-	2. Add PII tags to Relavent Tables / Columns  :
-		- Table > Overview > Tag
+	2. TAG Tables / Columns  :
+		- Table > Overview > Add Tag
 		- Column Level:  ```ALTER TABLE T ALTER COLUMN c SET TAG( 'pii'=true)```
 		- **Auto** : Table > Details > Advanced > Data Classification
 	3. Pseudonymization:
