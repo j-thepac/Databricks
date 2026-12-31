@@ -140,11 +140,23 @@
 9. RBAC(Role based access) : User --> Group <---- Access.
 10. Settings > Identity and Access > Add Users, Groups.
 11. system.access.audit , systme.billing , system.compute , system.query , 
-
 ```
    GRANT USE CATALOG ON CATALOG company TO analysts;
    GRANT USE SCHEMA ON SCHEMA company.sales TO analysts;
    GRANT SELECT ON TABLE company.sales.customers TO analysts;
+```
+12. Secret
+	- Create Secret : Catalog > New Secret > Catalog, Schema , Key , Value 
+```
+dbutils.help()
+dbutils.secrets.help()
+dbutils.secrets.list("workspace","default")
+dbutils.secrets.get("workspace","default","groq_api_key")
+
+# Method 2 
+databricks secrets create-scope prod-sales
+databricks secrets put-secret prod-sales groq_api_key --string-value "KEY"
+
 ```
 ### Jobs and Pipelines
 1. Ingestion Pieline (Lakeflow Connect):
