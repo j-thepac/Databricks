@@ -148,15 +148,17 @@
 12. Secret
 	- Create Secret : Catalog > New Secret > Catalog, Schema , Key , Value 
 ```
+#Method 1 
 dbutils.help()
 dbutils.secrets.help()
 dbutils.secrets.list("workspace","default")
 dbutils.secrets.get("workspace","default","groq_api_key")
-
+```
+```
 # Method 2 
-databricks secrets create-scope prod-sales
-databricks secrets put-secret prod-sales groq_api_key --string-value "KEY"
-
+$databricks secrets create-scope prod-sales
+$databricks secrets put-secret prod-sales groq_api_key --string-value "KEY"
+$atabricks secrets get-secret ai groq_api_key
 ```
 ### Jobs and Pipelines
 1. Ingestion Pieline (Lakeflow Connect):
