@@ -375,6 +375,7 @@ llm.invoke("what is catalog in 5 words").content
  - Used for Human In loop and FIne Grain Control
  - Only Once 
  - User manually needs Orchestrate 
+ - SQL function in Catalog can be directly used as tool (Databricks>  Playground > Tool)
 ```
 %pip install -U databricks-langchain langchain_community langchain wikipedia
 %restart_python
@@ -448,3 +449,11 @@ select ai_extract("you can reach me at 9999999990 after 7", array("mobile","time
 select ai_fix_grammar("how r u ")
 select ai_gen("make this polite-'share details'")
 ```
+8. Use GenieCode (Top bar icon Genie) 
+- Use Prompt only to create End to End Pipeline 
+    - Mentione Source 
+    - SDC
+    - Medallion
+    - Star Schema + SCD type 2
+    - with quality
+    - Create Dashboard
