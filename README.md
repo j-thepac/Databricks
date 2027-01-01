@@ -369,17 +369,6 @@ llm.invoke("what is catalog in 5 words").content
    - User can also download custom models from market place to Catalogs : Databricks > Marketplace > Filter "Model: > select Model >Get Instat Access
    - Provide feature : Usage Metrics , Req-Resp logging , usage policy, rate limits, AI guardrails, and fallbacks.
 
-4. Prompt Template 
-```
-from databricks_langchain import ChatDatabricks
-from langchain_core.prompts import PromptTemplate
-prompt = PromptTemplate(
-    input_variables=["topic"],
-    template="You are an expert in {topic}.Write a {nos} word description for {topic}.",
-)
-llm = ChatDatabricks(model="databricks-qwen3-next-80b-a3b-instruct",temperature=0,max_tokens=500,timeout=5,max_retries=3)
-llm.invoke(prompt.format(topic="AI" , nos=10) ).content
-```
 5.  Tools  
  - Hands to LLM to perform tasks
  - Tools : COmmunity and User Defined 
