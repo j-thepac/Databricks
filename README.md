@@ -6,6 +6,7 @@
 1. Workspace
 2. Unity Catalog
 3. Jobs and Pipelines
+4. AI
 
 ### Workspace
 1. Coding: Notebook, Query, Python File, etc.
@@ -146,9 +147,9 @@
    GRANT SELECT ON TABLE company.sales.customers TO analysts;
 ```
 12. Secret
-	- Create Secret : Catalog > New Secret > Catalog, Schema , Key , Value 
+   - 2 Types: Workspace secret scope and Secrets in Unity Catalog: 
 ```
-#Method 1 
+#Method 1:UI > Catalog > New Secret > Catalog, Schema , Key , Value 
 dbutils.help()
 dbutils.secrets.help()
 dbutils.secrets.list("workspace","default")
@@ -327,3 +328,134 @@ $atabricks secrets get-secret ai groq_api_key
      - Job Compute : Used in Jobs.
      - SQL Warehouse : SQL Queries, Dashboards and Multi-user access.
 
+## AI (LangChain)
+1. Use External LLM using langchain
+```
+%pip install langchain-groq
+ %restart_python
+
+from langchain_groq import ChatGroq
+import os
+os.environ["GROQ_API_KEY"] = dbutils.secrets.get("ai", "groq_api_key")
+llm = ChatGroq(model="openai/gpt-oss-120b", timeout=30, max_retries=1)
+print(llm.invoke("Capital of USA?").content)
+```
+2. Use Internal Models
+- Select any model in AI Playground replace "system.ai." to "databricks-"
+- Or AI gateway > Select any model > replace "system.ai." with "databricks-"
+```
+%pip install -U databricks-langchain
+from databricks_langchain import ChatDatabricks
+llm = ChatDatabricks(model="databricks-qwen3-next-80b-a3b-instruct",temperature=0,max_tokens=500,timeout=5,max_retries=3)
+llm.invoke("what is catalog in 5 words").content
+
+```
+```
+%sql SELECT ai_query("databricks-gpt-oss-20b", "What is Unity Catalog? Reply in  ...
+```
+3. Serve Databricks Model as Endpoint to External users
+   - Click on Databricks> Serving> Create Serving Endpoint
+      - Custom Endpoint
+      - Add / replace Model
+      - Set Throughput (1000 tokens/sec)
+      - Usage Tracking
+      - Log Request and Responses to Delta Lake 
+      - GuardRails 
+      - Rate limit traffic
+      - User can also add multiple models and divide traffic 
+      - Click on Create
+   - Once Created this should appear in API Gateway
+   - User can also add permissions to this model
+   - User can also download custom models from market place to Catalogs : Databricks > Marketplace > Filter "Model: > select Model >Get Instat Access
+   - Provide feature : Usage Metrics , Req-Resp logging , usage policy, rate limits, AI guardrails, and fallbacks.
+
+4. Prompt Template 
+```
+from databricks_langchain import ChatDatabricks
+from langchain_core.prompts import PromptTemplate
+prompt = PromptTemplate(
+    input_variables=["topic"],
+    template="You are an expert in {topic}.Write a {nos} word description for {topic}.",
+)
+llm = ChatDatabricks(model="databricks-qwen3-next-80b-a3b-instruct",temperature=0,max_tokens=500,timeout=5,max_retries=3)
+llm.invoke(prompt.format(topic="AI" , nos=10) ).content
+```
+5.  Tools  
+ - Hands to LLM to perform tasks
+ - Tools : COmmunity and User Defined 
+ - Used for Human In loop and FIne Grain Control
+ - Only Once 
+ - User manually needs Orchestrate 
+```
+%pip install -U databricks-langchain langchain_community langchain wikipedia
+%restart_python
+
+#1 : Test External Lib
+from langchain_community.tools import WikipediaQueryRun
+from langchain_community.utilities import WikipediaAPIWrapper
+wiki = WikipediaQueryRun(api_wrapper=WikipediaAPIWrapper(top_k_results=2))
+wiki.run("Nehru") # Test
+
+#2: Create Tools
+from langchain_core.tools import Tool
+tool = Tool(name="wiki", description="Searches Wikipedia", 
+            func=wiki).run)
+
+#3. Use Tool
+from databricks_langchain import ChatDatabricks
+llm= ChatDatabricks(model="databricks-qwen3-next-80b-a3b-instruct"
+                     ,temperature=0,max_tokens=500,timeout=5,max_retries=3).bind_tools([tool])
+response = llm.invoke("Search for today's weather in Bengaluru")
+print(response , response.tool_calls)
+```
+```
+# User Defined 
+from langchain_core.tools import tool
+from langchain_core.messages import HumanMessage, ToolMessage
+from langchain.agents import create_agent
+llm = ChatDatabricks(model="databricks-qwen3-next-80b-a3b-instruct") #lm.invoke
+
+@tool
+def dda(a: int, b: int) -> int:
+    """dda operation on 2 numbers """
+    return a + b
+
+@tool
+def bus(a: int, b: int) -> int:
+    """bus operation on 2 numbers"""
+    return a - b
+
+tools = [dda, bus]
+question = "10 dda 20 bus 5"
+```
+```
+llm_tools = llm.bind_tools(tools)
+tool_map = {t.name: t for t in tools}
+messages = [{"role": "user", "content": question}]
+while True:
+    response = llm_tools.invoke(messages)
+    messages.append(response)
+    if not response.tool_calls: break
+    for call in response.tool_calls:
+        result = tool_map[call["name"]].invoke(call["args"])
+        messages.append(ToolMessage(content=str(result),tool_call_id=call["id"]))
+print(response.content)
+```
+6. Agents
+- Provides Agentic loop 
+```
+agent = create_agent(model=llm, tools=tools)
+response = agent.invoke({ "messages": [  {"role": "user", "content": question}]})
+print(response["messages"][-1].content)
+```
+
+7. Databricks AI functions
+```
+%sql
+select ai_analyze_sentiment("Im happy ")
+select * , ai_analyze_sentiment(review) from samples.bakehouse.media_customer_reviews
+select ai_classify("passord leak", array("urgent" ,"general"))
+select ai_extract("you can reach me at 9999999990 after 7", array("mobile","time"))
+select ai_fix_grammar("how r u ")
+select ai_gen("make this polite-'share details'")
+```
